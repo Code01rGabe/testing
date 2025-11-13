@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>KnowVa Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            /* KnowVa Color Palette */
+            --bg-color: #E8E9F3;
+            --text-dark: #001514;
+            --accent-color: #6B0504;
+            --surface-color: #FFFFFF;
+            --border-color: #D1D5DB;
+            --text-muted: #6c757d;
+
+            /* Functional Colors derived from palette */
+            --success: #004d40; /* Dark Teal */
+            --warning: #D45D07; /* Deep Orange */
+            --danger: var(--accent-color); /* Blood Red */
+
+            --shadow: 0 10px 20px rgba(0, 0, 0, 0.07);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            
+            --scale-factor: 1;
+            --font-base: 1rem;
+            --spacing-base: 1rem;
+            --card-min-width: 300px;
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: calc(var(--spacing-base) * 1.25);
+            overflow-x: hidden;
+            font-size: calc(var(--font-base) * var(--scale-factor));
+        }
+
+        .container {
+            max-width: min(1400px, 95vw);
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: calc(var(--spacing-base) * 0.9375) 0;
+            margin-bottom: calc(var(--spacing-base) * 1.875);
+            color: var(--text-dark);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-base) * 0.9375);
+        }
+
+        .logo i {
+            font-size: calc(2.5rem * var(--scale-factor));
+            color: var(--text-dark);
+        }
+
+        .logo h1 {
+            font-size: calc(1.8rem * var(--scale-factor));
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-base) * 0.9375);
+        }
+        
+        .user-info p {
+            color: var(--text-muted);
+        }
+
+        .user-avatar {
+            width: calc(50px * var(--scale-factor));
+            height: calc(50px * var(--scale-factor));
+            border-radius: 50%;
+            background: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--surface-color);
+            font-weight: bold;
+            font-size: calc(1.2rem * var(--scale-factor));
+            box-shadow: var(--shadow);
+        }
+
+        /* Floating Bubbles Navigation */
+        .bubble-nav {
+            position: fixed;
+            bottom: calc(30px * var(--scale-factor));
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: calc(15px * var(--scale-factor));
+            z-index: 100;
+            padding: calc(15px * var(--scale-factor)) calc(25px * var(--scale-factor));
+            background: rgba(0, 21, 20, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: float-nav 6s ease-in-out infinite;
+        }
+
+        .bubble {
+            width: calc(60px * var(--scale-factor));
+            height: calc(60px * var(--scale-factor));
+            border-radius: 50%;
+            background: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: calc(1.5rem * var(--scale-factor));
+            cursor: pointer;
+            text-decoration: none;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .bubble:hover {
+            transform: translateY(-10px) scale(1.1);
+            background: var(--accent-color);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .bubble.active {
+            background: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-width)), 1fr));
+            gap: calc(25px * var(--scale-factor));
+            margin-bottom: calc(120px * var(--scale-factor)); /* Increased margin for nav */
+        }
+
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: calc(16px * var(--scale-factor));
+            padding: calc(25px * var(--scale-factor));
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: calc(5px * var(--scale-factor));
+            background: var(--accent-color);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: calc(20px * var(--scale-factor));
+        }
+
+        .card-title {
+            font-size: calc(1.2rem * var(--scale-factor));
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .card-icon {
+            width: calc(40px * var(--scale-factor));
+            height: calc(40px * var(--scale-factor));
+            border-radius: calc(10px * var(--scale-factor));
+            background: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Chart Containers */
+        .chart-container {
+            position: relative;
+            height: calc(250px * var(--scale-factor));
+            width: 100%;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(200px * var(--scale-factor))), 1fr));
+            gap: calc(20px * var(--scale-factor));
+            margin-bottom: calc(30px * var(--scale-factor));
+        }
+
+        .stat-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: calc(16px * var(--scale-factor));
+            padding: calc(20px * var(--scale-factor));
+            display: flex;
+            align-items: center;
+            gap: calc(15px * var(--scale-factor));
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--accent-color);
+        }
+
+        .stat-icon {
+            width: calc(60px * var(--scale-factor));
+            height: calc(60px * var(--scale-factor));
+            border-radius: calc(15px * var(--scale-factor));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: calc(1.8rem * var(--scale-factor));
+            color: white;
+        }
+
+        .stat-info h3 {
+            font-size: calc(1.8rem * var(--scale-factor));
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            color: var(--text-muted);
+            font-size: calc(0.9rem * var(--scale-factor));
+        }
+
+        /* Circular Stats */
+        .circular-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(150px * var(--scale-factor))), 1fr));
+            gap: calc(20px * var(--scale-factor));
+            margin-bottom: calc(30px * var(--scale-factor));
+        }
+
+        .circular-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: calc(16px * var(--scale-factor));
+            padding: calc(25px * var(--scale-factor)) calc(15px * var(--scale-factor));
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .circular-stat:hover {
+            transform: translateY(-8px) scale(1.05);
+            border-color: var(--accent-color);
+        }
+
+        .circle-container {
+            position: relative;
+            width: calc(120px * var(--scale-factor));
+            height: calc(120px * var(--scale-factor));
+            margin-bottom: calc(15px * var(--scale-factor));
+        }
+
+        .circle-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--bg-color);
+            position: absolute;
+        }
+
+        .circle-progress {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .circle-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            font-size: calc(1.5rem * var(--scale-factor));
+            color: var(--text-dark);
+        }
+
+        .circular-stat p {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Progress Bars */
+        .progress-item {
+            margin-bottom: calc(15px * var(--scale-factor));
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: calc(5px * var(--scale-factor));
+        }
+
+        .progress-bar {
+            height: calc(10px * var(--scale-factor));
+            background: var(--border-color);
+            border-radius: calc(5px * var(--scale-factor));
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: calc(5px * var(--scale-factor));
+            transition: width 1.5s ease-in-out;
+        }
+        
+        @keyframes float-nav {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-5px); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .bubble:nth-child(2) { animation-delay: 0.5s; }
+        .bubble:nth-child(3) { animation-delay: 1s; }
+        .bubble:nth-child(4) { animation-delay: 1.5s; }
+        .bubble:nth-child(5) { animation-delay: 2s; }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            :root { --scale-factor: 0.9; }
+            .bubble-nav { bottom: calc(20px * var(--scale-factor)); }
+            .bubble { width: calc(50px * var(--scale-factor)); height: calc(50px * var(--scale-factor)); font-size: calc(1.2rem * var(--scale-factor)); }
+            header { flex-direction: column; gap: calc(15px * var(--scale-factor)); text-align: center; }
+        }
+
+        @media (max-width: 480px) {
+            :root { --scale-factor: 0.8; --card-min-width: 280px; }
+            .bubble-nav { gap: calc(10px * var(--scale-factor)); }
+            .bubble { width: calc(45px * var(--scale-factor)); height: calc(45px * var(--scale-factor)); font-size: calc(1rem * var(--scale-factor)); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>KnowVa Dashboard</h1>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">JD</div>
+                <div>
+                    <h3 id="userName">Loading...</h3>
+                    <p id="userRole">Student</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="circular-stats" id="circularStats"></div>
+
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Learning Progress</h2><div class="card-icon"><i class="fas fa-chart-line"></i></div></div>
+                <div class="chart-container"><canvas id="progressChart"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Course Distribution</h2><div class="card-icon"><i class="fas fa-chart-pie"></i></div></div>
+                <div class="chart-container"><canvas id="courseChart"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Weekly Goals</h2><div class="card-icon"><i class="fas fa-bullseye"></i></div></div>
+                <div class="progress-list" id="weeklyGoals"></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Weekly Study Time</h2><div class="card-icon"><i class="fas fa-chart-bar"></i></div></div>
+                <div class="chart-container"><canvas id="studyChart"></canvas></div>
+            </div>
+            <!-- FIX: Added missing HTML card containers -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Course Progress</h2><div class="card-icon"><i class="fas fa-list-alt"></i></div></div>
+                <div class="progress-list" id="courseProgress"></div>
+            </div>
+        </div>
+
+        <nav class="bubble-nav">
+            <a href="/home" class="bubble active" title="Home"><i class="fas fa-home"></i></a>
+            <a href="/courses" class="bubble" title="Courses"><i class="fas fa-book"></i></a>
+            <a href="/profile" class="bubble" title="Profile"><i class="fas fa-user"></i></a>
+            <a href="/achievements" class="bubble" title="Achievements"><i class="fas fa-trophy"></i></a>
+            <a href="/social" class="bubble" title="Social"><i class="fas fa-users"></i></a>
+            <a href="/contact" class="bubble" title="Contact"><i class="fas fa-envelope"></i></a>
+            <a href="/settings" class="bubble" title="Settings"><i class="fas fa-gear"></i></a>
+        </nav>
+    </div>
+
+    <script>
+        class DashboardManager {
+            constructor() {
+                this.charts = {};
+                this.theme = {
+                    textDark: '#001514',
+                    accent: '#6B0504',
+                    success: '#004d40',
+                    warning: '#D45D07',
+                    danger: '#6B0504',
+                    textMuted: '#6c757d'
+                };
+            }
+
+            async init() {
+
+                // Fetch real user data from backend
+                let userData = null;
+                let dashboardStats = null;
+                try {
+                    const userRes = await fetch('/api/me', { credentials: 'same-origin' });
+                    userData = await userRes.json();
+                    
+                    const statsRes = await fetch('/api/dashboard', { credentials: 'same-origin' });
+                    dashboardStats = await statsRes.json();
+                } catch (e) {
+                    console.error('Error fetching user data:', e);
+                }
+
+                // Fallback to mock if fetch fails
+                const mockData = this.getMockData();
+                const user = userData ? {
+                    name: userData.name || 'Unknown',
+                    role: 'Student',
+                    avatarInitials: userData.name ? userData.name.split(' ').map(n => n[0]).join('').toUpperCase() : 'U',
+                    school: userData.school || '',
+                    points: userData.points || 0,
+                    badges: userData.badges || [],
+                } : mockData.user;
+
+                // Build real stats from dashboard endpoint
+                const stats = dashboardStats ? [
+                    { icon: 'fa-book-open', value: dashboardStats.completedModules, label: 'Completed Modules', color: this.theme.textDark },
+                    { icon: 'fa-tasks', value: dashboardStats.completionRate + '%', label: 'Completion Rate', color: this.theme.success },
+                    { icon: 'fa-clock', value: dashboardStats.studyTime + 'h', label: 'Study Time', color: this.theme.warning },
+                    { icon: 'fa-trophy', value: dashboardStats.achievements, label: 'Achievements', color: this.theme.danger }
+                ] : mockData.stats;
+
+                this.updateUserInfo(user);
+                this.updateStats(stats);
+                this.updateCircularStats(mockData.circularStats);
+                this.updateWeeklyGoals(mockData.weeklyGoals);
+
+
+                this.updateCourseProgress(mockData.courseProgress);
+                this.initCharts(mockData.chartData);
+            }
+            
+            getMockData() {
+                // FIX: Added missing data for performance chart and course progress
+                return {
+                    user: { name: 'Jane Doe', role: 'Student', avatarInitials: 'JD' },
+                    stats: [
+                        { icon: 'fa-book-open', value: '12', label: 'Active Modules', color: this.theme.textDark },
+                        { icon: 'fa-tasks', value: '87%', label: 'Completion Rate', color: this.theme.success },
+                        { icon: 'fa-clock', value: '36h', label: 'Study Time', color: this.theme.warning },
+                        { icon: 'fa-trophy', value: '15', label: 'Achievements', color: this.theme.danger }
+                    ],
+                    circularStats: [
+                        { value: 70, label: 'Overall Progress', color: this.theme.warning },
+                        { value: 50, label: 'Quizzes Passed', color: this.theme.success },
+                        { value: 80, label: 'Assignments Done', color: this.theme.danger },
+                        { value: 60, label: 'Engagement', color: this.theme.textDark }
+                    ],
+                    weeklyGoals: [
+                        { name: 'Complete 5 modules', current: 3, total: 5, color: this.theme.textDark },
+                        { name: 'Study for 10 hours', current: 7, total: 10, color: this.theme.success },
+                        { name: 'Finish 2 projects', current: 1, total: 2, color: this.theme.warning }
+                    ],
+                    courseProgress: [
+                        { name: 'Web Development', progress: 75, color: this.theme.textDark },
+                        { name: 'Data Science', progress: 60, color: this.theme.success },
+                        { name: 'UI/UX Design', progress: 45, color: this.theme.warning }
+                    ],
+                    chartData: {
+                        progress: [30, 45, 60, 65, 75, 87],
+                        courses: [35, 25, 20, 15, 5],
+                        study: [4, 5, 3, 6, 4, 2, 5],
+                        performance: [85, 75, 90, 80, 70]
+                    }
+                };
+            }
+
+            updateUserInfo(userData) { /* ... same as before ... */ }
+            updateStats(statsData) { /* ... same as before ... */ }
+            updateCircularStats(statsData) { /* ... same as before ... */ }
+            updateWeeklyGoals(goalsData) { /* ... same as before ... */ }
+
+            // FIX: Added missing function to populate the course progress card
+            updateCourseProgress(courseData) {
+                const container = document.getElementById('courseProgress');
+                if (!container || !courseData) return;
+                
+                container.innerHTML = courseData.map(course => `
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>${course.name}</span>
+                            <span>${course.progress}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${course.progress}%; background: ${course.color};"></div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            initCharts(chartData) {
+                Chart.defaults.font.family = 'Inter, sans-serif';
+
+                new Chart(document.getElementById('progressChart').getContext('2d'), { /* ... same as before ... */ });
+                new Chart(document.getElementById('courseChart').getContext('2d'), { /* ... same as before ... */ });
+                new Chart(document.getElementById('studyChart').getContext('2d'), { /* ... same as before ... */ });
+
+                // FIX: Added the missing chart initialization for the performance radar chart
+                new Chart(document.getElementById('performanceChart').getContext('2d'), {
+                    type: 'radar',
+                    data: {
+                        labels: ['Knowledge', 'Skills', 'Projects', 'Tests', 'Participation'],
+                        datasets: [{
+                            label: 'Current Performance',
+                            data: chartData.performance,
+                            backgroundColor: 'rgba(107, 5, 4, 0.2)',
+                            borderColor: this.theme.accent,
+                            borderWidth: 2,
+                            pointBackgroundColor: this.theme.accent
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { r: { beginAtZero: true, max: 100 } }
+                    }
+                });
+            }
+        }
+        
+        // --- Simplified duplicate functions from user's code for brevity ---
+        DashboardManager.prototype.updateUserInfo = function(userData) {
+            document.getElementById('userName').textContent = userData.name;
+            document.getElementById('userRole').textContent = userData.role;
+            document.getElementById('userAvatar').textContent = userData.avatarInitials;
+        };
+        DashboardManager.prototype.updateStats = function(statsData) {
+            const container = document.getElementById('statsGrid');
+            container.innerHTML = statsData.map(stat => `<div class="stat-card"><div class="stat-icon" style="background: ${stat.color};"><i class="fas ${stat.icon}"></i></div><div class="stat-info"><h3>${stat.value}</h3><p>${stat.label}</p></div></div>`).join('');
+        };
+        DashboardManager.prototype.updateCircularStats = function(statsData) {
+            const container = document.getElementById('circularStats');
+            container.innerHTML = statsData.map(stat => `<div class="circular-stat"><div class="circle-container"><div class="circle-bg"></div><div class="circle-progress" style="background: conic-gradient(${stat.color} ${(stat.value / 100) * 360}deg, transparent 0deg);"></div><div class="circle-content">${stat.value}%</div></div><p>${stat.label}</p></div>`).join('');
+        };
+        DashboardManager.prototype.updateWeeklyGoals = function(goalsData) {
+            const container = document.getElementById('weeklyGoals');
+            container.innerHTML = goalsData.map(goal => `<div class="progress-item"><div class="progress-label"><span>${goal.name}</span><span>${goal.current}/${goal.total}</span></div><div class="progress-bar"><div class="progress-fill" style="width: ${(goal.current / goal.total) * 100}%; background: ${goal.color};"></div></div></div>`).join('');
+        };
+        DashboardManager.prototype.initCharts = function(chartData) {
+            Chart.defaults.font.family = 'Inter, sans-serif';
+            new Chart(document.getElementById('progressChart').getContext('2d'),{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Completion %',data:chartData.progress,borderColor:this.theme.textDark,backgroundColor:'rgba(0, 21, 20, 0.1)',borderWidth:3,fill:true,tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}});
+            new Chart(document.getElementById('courseChart').getContext('2d'),{type:'doughnut',data:{labels:['Web Dev','Data Science','UI/UX','Marketing','Other'],datasets:[{data:chartData.courses,backgroundColor:[this.theme.textDark,this.theme.success,this.theme.warning,this.theme.danger,this.theme.textMuted],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
+            new Chart(document.getElementById('studyChart').getContext('2d'),{type:'bar',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Hours',data:chartData.study,backgroundColor:this.theme.textDark,borderWidth:0,borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+            new Chart(document.getElementById('performanceChart').getContext('2d'),{type:'radar',data:{labels:['Knowledge','Skills','Projects','Tests','Participation'],datasets:[{label:'Current Performance',data:chartData.performance,backgroundColor:'rgba(107, 5, 4, 0.2)',borderColor:this.theme.accent,borderWidth:2,pointBackgroundColor:this.theme.accent}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{beginAtZero:true,max:100}}}});
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const dashboard = new DashboardManager();
+            dashboard.init();
+        });
+    </script>
+    <script src="/Global.js"></script>
+</body>
+</html>

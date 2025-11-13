@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics 103: Waves and Optics</title>
+    <script src="/module-completion.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #16a085; /* Secondary Color */
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --light-gray: #f5f5f5;
+            --medium-gray: #e0e0e0;
+            --dark-gray: #333;
+            --border-radius: 8px;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: white;
+            color: var(--dark-gray);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid var(--medium-gray);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        .module-structure {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .sidebar {
+            flex: 1;
+            min-width: 250px;
+            background-color: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .content-area {
+            flex: 3;
+            min-width: 300px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .unit-list {
+            list-style-type: none;
+        }
+
+        .unit-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            border-left: 4px solid transparent;
+        }
+
+        .unit-item:hover {
+            background-color: var(--medium-gray);
+            transform: translateX(5px);
+        }
+
+        .unit-item.active {
+            background-color: white;
+            border-left: 4px solid var(--secondary-color);
+            font-weight: bold;
+            color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .unit-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        h3 {
+            color: var(--secondary-color);
+            margin: 25px 0 10px;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        .topic {
+            margin-bottom: 25px;
+        }
+
+        .code-block {
+            background-color: #f8f8f8;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            border-radius: 0 5px 5px 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            font-size: 1.1rem;
+        }
+
+        .activity {
+            background-color: #e8f6f3;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 25px 0;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .activity h4 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #117a65;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        button:disabled {
+            background-color: var(--medium-gray);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        .home-button {
+            background-color: var(--primary-color);
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: var(--medium-gray);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), #48c9b0);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: right;
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+            margin-top: 5px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            border-top: 1px solid var(--medium-gray);
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+        }
+
+        /* --- Improved Quiz Game Styles --- */
+        .quiz-container { text-align: center; padding: 20px; }
+        .quiz-header { margin-bottom: 30px; }
+        .quiz-stats { display: flex; justify-content: space-around; margin-bottom: 20px; font-weight: bold; }
+        .question-container { background-color: var(--light-gray); padding: 25px; border-radius: var(--border-radius); margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .question-text { font-size: 1.2rem; margin-bottom: 20px; }
+        .options-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .option { padding: 15px; background-color: white; border: 2px solid var(--medium-gray); border-radius: 5px; cursor: pointer; transition: all 0.2s ease; text-align: left; }
+        .option.answered { cursor: not-allowed; }
+        .option:not(.answered):hover { border-color: var(--secondary-color); background-color: #e8f6f3; }
+        .option.selected { background-color: var(--secondary-color) !important; color: white !important; border-color: var(--secondary-color) !important; }
+        .option.correct { background-color: #d4edda !important; border-color: var(--success-color) !important; color: var(--dark-gray) !important; }
+        .option.incorrect { background-color: #f8d7da !important; border-color: var(--accent-color) !important; color: var(--dark-gray) !important; }
+        .feedback { padding: 15px; border-radius: 5px; margin-bottom: 20px; font-weight: bold; display: none; text-align: left; }
+        .feedback.correct { background-color: #d4edda; color: #155724; display: block; }
+        .feedback.incorrect { background-color: #f8d7da; color: #721c24; display: block; }
+        .quiz-controls { display: flex; justify-content: center; gap: 15px; }
+        .quiz-btn { padding: 12px 25px; font-size: 1rem; }
+        #start-quiz-btn { background-color: var(--success-color); }
+        #start-quiz-btn:hover { background-color: #27ae60; }
+        .results-container { text-align: center; padding: 30px; }
+        .score-display { font-size: 2rem; font-weight: bold; margin: 20px 0; color: var(--primary-color); }
+        .performance-feedback { margin-bottom: 30px; font-size: 1.2rem; }
+        .review-section { text-align: left; margin-top: 30px; }
+        .review-item { margin-bottom: 20px; padding: 15px; border-radius: 5px; background-color: var(--light-gray); }
+        .review-question { font-weight: bold; margin-bottom: 10px; }
+        .review-answer { margin-bottom: 5px; }
+        .review-explanation { font-size: 0.9em; color: #555; margin-top: 8px; border-left: 3px solid var(--medium-gray); padding-left: 10px; }
+        .review-correct { color: var(--success-color); }
+        .review-incorrect { color: var(--accent-color); }
+        details > summary { cursor: pointer; color: var(--secondary-color); font-weight: bold; }
+
+        @media (max-width: 768px) {
+            .module-structure { flex-direction: column; }
+            .sidebar { order: 2; }
+            .content-area { order: 1; }
+            .options-container { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header role="banner">
+            <h1>Physics 103</h1>
+            <p class="subtitle">An Interactive Study of Waves and Optics</p>
+        </header>
+
+        <main>
+            <div class="progress-container">
+                <div class="progress-bar" aria-label="Course Progress">
+                    <div class="progress" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="progress-text" id="progress-text" aria-live="polite">0% Complete</div>
+            </div>
+
+            <div class="module-structure">
+                <aside class="sidebar" role="navigation">
+                    <h3>Course Units</h3>
+                    <ul class="unit-list" id="unit-list"></ul>
+                    <a href="/courses" style="text-decoration: none;"><button class="home-button" style="width: 100%; margin-top: 20px;">Back to Courses</button></a>
+                </aside>
+
+                <section class="content-area" aria-live="polite">
+                    <div id="unit-content" class="unit-content"></div>
+                    <div class="nav-buttons">
+                        <button id="prev-btn" disabled>Previous</button>
+                        <button id="next-btn">Next</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer role="contentinfo">
+            <p>Physics 103: Waves and Optics &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const courseData = [
+            { id: 1, title: "Oscillatory Motion", description: "Explore the physics of objects that vibrate or oscillate, like pendulums and springs.", topics: [{ title: "Simple Harmonic Motion (SHM)", content: "Simple Harmonic Motion is a special type of periodic motion where the restoring force is directly proportional to the displacement and acts in the direction opposite to that of displacement. A mass on a spring is a classic example." }, { title: "Period and Frequency", content: "Period (T) is the time it takes to complete one full cycle of oscillation, measured in seconds. Frequency (f) is the number of cycles per second, measured in Hertz (Hz). They are reciprocals of each other.", code: 'f = 1 / T' }, { title: "Energy in SHM", content: "In SHM, energy is continuously converted between kinetic energy (maximum at the equilibrium point) and potential energy (maximum at the extreme points). The total mechanical energy remains constant if there is no damping." }], activity: "Find a heavy object and a string to make a simple pendulum. How does changing the length of the string affect the period of its swing?" },
+            { id: 2, title: "Mechanical Waves", description: "Understand how disturbances propagate through a medium.", topics: [{ title: "What is a Wave?", content: "A wave is a disturbance that travels through a medium, transporting energy from one location to another without transporting matter. Examples include water waves, sound waves, and waves on a string." }, { title: "Transverse and Longitudinal Waves", content: "In a transverse wave, the particles of the medium oscillate perpendicular to the direction of wave propagation (e.g., light). In a longitudinal wave, the particles oscillate parallel to the direction of wave propagation (e.g., sound)." }, { title: "Wave Properties", content: "Key properties include wavelength (λ), the spatial period of the wave; amplitude, the maximum displacement; and wave speed (v), which relates wavelength and frequency.", code: 'v = f * λ' }], activity: "Drop a pebble into a still pool of water and observe the transverse waves that spread out from the point of impact." },
+            { id: 3, title: "Sound", description: "Investigate the physics of sound waves and hearing.", topics: [{ title: "The Nature of Sound", content: "Sound is a longitudinal wave that requires a medium (like air, water, or solids) to travel. It consists of compressions and rarefactions of the medium." }, { title: "Sound Intensity and Loudness", content: "The intensity of a sound wave is the power per unit area carried by the wave. Loudness is our subjective perception of intensity, measured in decibels (dB)." }, { title: "The Doppler Effect", content: "The Doppler Effect is the change in frequency of a wave in relation to an observer who is moving relative to the wave source. It's why an ambulance siren sounds higher-pitched as it approaches you and lower-pitched as it moves away." }], activity: "Next time you hear a siren from a moving vehicle, pay close attention to the change in pitch as it passes you. This is the Doppler Effect in action." },
+            { id: 4, title: "The Nature of Light", description: "Explore the properties of light as an electromagnetic wave.", topics: [{ title: "The Electromagnetic Spectrum", content: "Visible light is just a small part of the electromagnetic spectrum, which also includes radio waves, microwaves, X-rays, and gamma rays. All travel at the speed of light, c." }, { title: "Reflection", content: "Reflection is when a wave bounces off a surface. The law of reflection states that the angle of incidence equals the angle of reflection (θi = θr)." }, { title: "Refraction", content: "Refraction is the bending of a wave as it passes from one medium to another. This is due to the change in the speed of light in different media. This is why a straw in a glass of water appears bent.", code: "n₁sin(θ₁) = n₂sin(θ₂)" }], activity: "Look at your reflection in a spoon. The concave side and convex side act as curved mirrors, producing different types of images." },
+            { id: 5, title: "Geometric Optics", description: "Analyze how lenses and mirrors form images.", topics: [{ title: "Mirrors", content: "Plane mirrors produce virtual images that are upright and the same size. Curved mirrors (concave and convex) can produce a variety of images, real or virtual, depending on the object's position." }, { title: "Lenses", content: "Lenses use refraction to form images. Converging lenses (convex) can focus parallel light rays to a point. Diverging lenses (concave) spread them out." }, { title: "The Thin Lens Equation", content: "This equation relates the object distance (dₒ), the image distance (dᵢ), and the focal length (f) of a lens.", code: '1/f = 1/dₒ + 1/dᵢ' }], activity: "If you have a magnifying glass (a converging lens), try to form an image of a distant object (like a window) on a piece of paper. The distance from the lens to the paper when the image is sharp is the focal length." },
+            { id: 6, title: "Knowledge Check Game", description: "Test your understanding of Waves and Optics!", isQuiz: true }
+        ];
+        const quizQuestions = [
+            { question: "For an object in Simple Harmonic Motion, where is its velocity at a maximum?", options: ["At the endpoints of its motion", "At the equilibrium position", "Halfway between equilibrium and the endpoint", "It's always constant"], correctAnswer: 1, explanation: "In SHM, the object moves fastest as it passes through the equilibrium position, where the net force (and thus acceleration) is zero." },
+            { question: "Sound is an example of what type of wave?", options: ["Transverse wave", "Electromagnetic wave", "Longitudinal wave", "Surface wave"], correctAnswer: 2, explanation: "Sound is a longitudinal wave because the air particles oscillate back and forth in the same direction that the sound is traveling." },
+            { question: "If a wave has a frequency of 10 Hz and a wavelength of 3 meters, what is its speed?", options: ["30 m/s", "0.33 m/s", "13 m/s", "3.33 m/s"], correctAnswer: 0, explanation: "The speed of a wave is the product of its frequency and wavelength: v = f * λ = 10 Hz * 3 m = 30 m/s." },
+            { question: "The bending of light as it passes from air into water is called:", options: ["Reflection", "Diffraction", "Refraction", "Interference"], correctAnswer: 2, explanation: "Refraction is the term for the bending of a wave when it enters a medium where its speed is different." },
+            { question: "The change in pitch of a moving siren is an example of:", options: ["The Photoelectric Effect", "The Doppler Effect", "The Law of Reflection", "The Heisenberg Principle"], correctAnswer: 1, explanation: "The Doppler Effect describes the change in frequency (and thus pitch) of a wave from a source that is moving relative to an observer." },
+            { question: "Which of these is NOT part of the electromagnetic spectrum?", options: ["X-rays", "Radio waves", "Visible light", "Sound waves"], correctAnswer: 3, explanation: "Sound waves are mechanical waves that require a medium to travel; they are not electromagnetic waves." },
+            { question: "What kind of lens is used as a magnifying glass?", options: ["Converging (convex) lens", "Diverging (concave) lens", "A flat piece of glass", "A mirror"], correctAnswer: 0, explanation: "A simple magnifying glass is a converging (convex) lens, which is thicker in the middle and bends light rays inward to form a magnified virtual image." },
+            { question: "According to the law of reflection, if light strikes a mirror at an angle of 30 degrees to the normal, at what angle does it reflect?", options: ["60 degrees", "90 degrees", "30 degrees", "0 degrees"], correctAnswer: 2, explanation: "The law of reflection states that the angle of incidence is equal to the angle of reflection. Both angles are measured from the normal (a line perpendicular to the surface)." },
+            { question: "The number of cycles a wave completes per second is called its:", options: ["Wavelength", "Amplitude", "Period", "Frequency"], correctAnswer: 3, explanation: "Frequency, measured in Hertz (Hz), is defined as the number of cycles or vibrations per unit of time." },
+            { question: "In a transverse wave, how do the particles of the medium move?", options: ["Parallel to the direction of wave travel", "Perpendicular to the direction of wave travel", "In circles", "They do not move"], correctAnswer: 1, explanation: "In a transverse wave, the oscillations are perpendicular (at a right angle) to the direction of energy transfer." }
+        ];
+
+        // --- All JS logic below is identical to the previous module ---
+        const unitList = document.getElementById('unit-list');
+        const unitContentContainer = document.getElementById('unit-content');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        let currentUnitIndex = 0;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        function navigateToUnit(index) { currentUnitIndex = index; const unit = courseData[index]; unitContentContainer.style.opacity = '0'; setTimeout(() => { if (unit.isQuiz) { renderQuizIntro(); } else { renderStandardUnit(unit); } unitContentContainer.style.opacity = '1'; updateUnitListActiveState(); updateProgress(); updateNavigationButtons(); window.scrollTo(0, 0); }, 200); }
+        function renderUnitList() { unitList.innerHTML = ''; courseData.forEach((unit, index) => { const listItem = document.createElement('li'); listItem.className = 'unit-item'; listItem.textContent = `Unit ${unit.id}: ${unit.title}`; listItem.setAttribute('role', 'button'); listItem.setAttribute('tabindex', '0'); listItem.addEventListener('click', () => navigateToUnit(index)); listItem.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') navigateToUnit(index); }); unitList.appendChild(listItem); }); }
+        function renderStandardUnit(unit) { let contentHTML = `<h2>Unit ${unit.id}: ${unit.title}</h2><p><strong>Objective:</strong> ${unit.description}</p>`; unit.topics.forEach(topic => { contentHTML += `<div class="topic"><h3>${topic.title}</h3><p>${topic.content}</p>${topic.code ? `<pre class="code-block"><code>${topic.code}</code></pre>` : ''}</div>`; }); contentHTML += `<div class="activity"><h4>Practical Activity</h4><p>${unit.activity}</p></div>`; unitContentContainer.innerHTML = contentHTML; }
+        function updateUnitListActiveState() { document.querySelectorAll('.unit-item').forEach((item, index) => { item.classList.toggle('active', index === currentUnitIndex); }); }
+        function updateProgress() { const progress = ((currentUnitIndex) / (courseData.length -1)) * 100; progressBar.style.width = `${progress}%`; progressBar.setAttribute('aria-valuenow', progress); progressText.textContent = `${Math.round(progress)}% Complete`; }
+        function updateNavigationButtons() { prevBtn.disabled = currentUnitIndex === 0; if (currentUnitIndex === courseData.length - 1) { nextBtn.style.display = 'none'; } else { nextBtn.style.display = 'block'; nextBtn.textContent = (currentUnitIndex === courseData.length - 2) ? 'Finish & Start Quiz' : 'Next'; } }
+        function renderQuizIntro() { unitContentContainer.innerHTML = `<div class="quiz-container"><div class="quiz-header"><h2>Unit 6: Knowledge Check Game</h2><p>Ready to test your understanding of Waves and Optics? Good luck!</p><button class="quiz-btn" id="start-quiz-btn">Start Quiz</button></div></div>`; document.getElementById('start-quiz-btn').addEventListener('click', startQuiz); }
+        function startQuiz() { currentQuestionIndex = 0; score = 0; userAnswers = []; renderQuizQuestion(); }
+        function renderQuizQuestion() { const question = quizQuestions[currentQuestionIndex]; const optionsHTML = question.options.map((option, index) => `<div class="option" data-index="${index}" role="button" tabindex="0">${option}</div>`).join(''); unitContentContainer.innerHTML = `<div class="quiz-container"><div class="quiz-header"><h2>Physics 103 Knowledge Check</h2></div><div class="quiz-stats"><div>Question: ${currentQuestionIndex + 1} / ${quizQuestions.length}</div><div>Score: ${score}</div></div><div class="question-container"><div class="question-text">${question.question}</div><div class="options-container">${optionsHTML}</div><div class="feedback" id="feedback"></div></div><div class="quiz-controls"><button class="quiz-btn" id="submit-answer" disabled>Submit Answer</button><button class="quiz-btn" id="next-question" style="display: none;">Next Question</button></div></div>`; addQuizEventListeners(); }
+        function addQuizEventListeners() { const options = document.querySelectorAll('.option'); const submitBtn = document.getElementById('submit-answer'); options.forEach(option => { option.addEventListener('click', (e) => { if (e.target.classList.contains('answered')) return; options.forEach(opt => opt.classList.remove('selected')); e.target.classList.add('selected'); submitBtn.disabled = false; }); }); submitBtn.addEventListener('click', submitAnswer); document.getElementById('next-question').addEventListener('click', () => { currentQuestionIndex++; if (currentQuestionIndex < quizQuestions.length) { renderQuizQuestion(); } else { showQuizResults(); } }); }
+        function submitAnswer() { const options = document.querySelectorAll('.option'); const selectedOption = document.querySelector('.option.selected'); if (!selectedOption) return; const selectedIndex = parseInt(selectedOption.dataset.index); const question = quizQuestions[currentQuestionIndex]; const isCorrect = selectedIndex === question.correctAnswer; options.forEach(opt => opt.classList.add('answered')); userAnswers.push({ question: question.question, userAnswer: selectedIndex, correctAnswer: question.correctAnswer, explanation: question.explanation, isCorrect: isCorrect }); selectedOption.classList.remove('selected'); if (isCorrect) { score++; selectedOption.classList.add('correct'); } else { selectedOption.classList.add('incorrect'); options.forEach((opt) => { if (parseInt(opt.dataset.index) === question.correctAnswer) { opt.classList.add('correct'); } }); } const feedback = document.getElementById('feedback'); feedback.textContent = question.explanation; feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`; document.getElementById('submit-answer').style.display = 'none'; document.getElementById('next-question').style.display = 'block'; }
+<<<<<<< HEAD
+        function showQuizResults() { const percentage = Math.round((score / quizQuestions.length) * 100);
+            // Expose score and quizQuestions to window for module-completion.js
+            window.score = score;
+            window.quizQuestions = quizQuestions; let performanceText = ""; if (percentage >= 90) performanceText = "Brilliant! You've clearly seen the light on these topics!"; else if (percentage >= 70) performanceText = "Great job! You have a solid understanding of the material."; else if (percentage >= 50) performanceText = "Good effort! Review the material to strengthen your knowledge."; else performanceText = "Keep studying! Review the course material and try again."; const reviewHTML = userAnswers.map((answer, index) => { const userAnswerText = quizQuestions[index].options[answer.userAnswer]; const correctAnswerText = quizQuestions[index].options[answer.correctAnswer]; return `<div class="review-item"><div class="review-question">${index + 1}. ${answer.question}</div><div class="review-answer ${answer.isCorrect ? 'review-correct' : 'review-incorrect'}">Your answer: ${userAnswerText} ${answer.isCorrect ? 'âœ“' : 'âœ—'}</div>${!answer.isCorrect ? `<div class="review-answer review-correct">Correct answer: ${correctAnswerText}</div>` : ''}<div class="review-explanation">${answer.explanation}</div></div>`; }).join(''); unitContentContainer.innerHTML = `<div class="results-container"><h2>Quiz Complete!</h2><div class="score-display">Your Score: ${score} / ${quizQuestions.length} (${percentage}%)</div><div class="performance-feedback">${performanceText}</div><button class="quiz-btn" id="restart-quiz">Restart Quiz</button>
+                    <button class="quiz-btn" id="complete-module-btn" style="background-color: #2ecc71; margin-left: 10px;">Complete Module & Claim 1000 Points</button><div class="review-section"><details><summary>Review Your Answers</summary><div class="review-content">${reviewHTML}</div></details></div></div>`; document.getElementById('restart-quiz').addEventListener('click', startQuiz);
+            if (document.getElementById('complete-module-btn')) {
+                document.getElementById('complete-module-btn').addEventListener('click', completeModuleHandler);
+            } }
+=======
+        function showQuizResults() { const percentage = Math.round((score / quizQuestions.length) * 100); let performanceText = ""; if (percentage >= 90) performanceText = "Brilliant! You've clearly seen the light on these topics!"; else if (percentage >= 70) performanceText = "Great job! You have a solid understanding of the material."; else if (percentage >= 50) performanceText = "Good effort! Review the material to strengthen your knowledge."; else performanceText = "Keep studying! Review the course material and try again."; const reviewHTML = userAnswers.map((answer, index) => { const userAnswerText = quizQuestions[index].options[answer.userAnswer]; const correctAnswerText = quizQuestions[index].options[answer.correctAnswer]; return `<div class="review-item"><div class="review-question">${index + 1}. ${answer.question}</div><div class="review-answer ${answer.isCorrect ? 'review-correct' : 'review-incorrect'}">Your answer: ${userAnswerText} ${answer.isCorrect ? '✓' : '✗'}</div>${!answer.isCorrect ? `<div class="review-answer review-correct">Correct answer: ${correctAnswerText}</div>` : ''}<div class="review-explanation">${answer.explanation}</div></div>`; }).join(''); unitContentContainer.innerHTML = `<div class="results-container"><h2>Quiz Complete!</h2><div class="score-display">Your Score: ${score} / ${quizQuestions.length} (${percentage}%)</div><div class="performance-feedback">${performanceText}</div><button class="quiz-btn" id="restart-quiz">Restart Quiz</button><div class="review-section"><details><summary>Review Your Answers</summary><div class="review-content">${reviewHTML}</div></details></div></div>`; document.getElementById('restart-quiz').addEventListener('click', startQuiz); }
+>>>>>>> 13c49af4bf14daf16b9d0da4e82a4ee30fd7e298
+        prevBtn.addEventListener('click', () => { if (currentUnitIndex > 0) navigateToUnit(currentUnitIndex - 1); });
+        nextBtn.addEventListener('click', () => { if (currentUnitIndex < courseData.length - 1) navigateToUnit(currentUnitIndex + 1); });
+        
+        // Initial Load
+        renderUnitList();
+        navigateToUnit(0);
+    </script>
+<<<<<<< HEAD
+`n</body>
+</html>
+
+
+
+=======
+</body>
+</html>
+>>>>>>> 13c49af4bf14daf16b9d0da4e82a4ee30fd7e298

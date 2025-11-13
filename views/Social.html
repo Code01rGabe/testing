@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KnowVa Community</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/party-js@latest/bundle/party.min.js"></script>
+  <style>
+    :root {
+        --bg-color: #E8E9F3;
+        --text-dark: #001514;
+        --accent-color: #6B0504;
+        --surface-color: #FFFFFF;
+        --border-color: #D1D5DB;
+        --text-muted: #6c757d;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-color);
+        color: var(--text-dark);
+        padding: 40px 20px 120px 20px;
+    }
+
+    /* Main Layout */
+    .main-container {
+      display: flex;
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .sidebar-feed {
+      width: 300px;
+    }
+
+    .content-sections {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    /* Card Styling */
+    .card {
+      background: var(--surface-color);
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+      border: 1px solid var(--border-color);
+    }
+
+    h2, h3 {
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+    
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.25rem; }
+
+    p {
+        line-height: 1.6;
+        color: var(--text-muted);
+        margin-bottom: 15px;
+    }
+
+    ul, ol {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    li {
+        background: var(--bg-color);
+        padding: 12px 15px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+    
+    ol li {
+        font-weight: 600;
+    }
+
+    .post {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .comments input {
+        width: 100%;
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+    }
+    
+    .comments input:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 3px rgba(107, 5, 4, 0.15);
+    }
+
+    /* Bubble Navigation */
+    .bubble-nav {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 15px;
+        z-index: 1000;
+        padding: 15px 25px;
+        background: rgba(0, 21, 20, 0.8);
+        backdrop-filter: blur(10px);
+        border-radius: 50px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        animation: float-nav 6s ease-in-out infinite;
+        transition: transform 0.4s ease-in-out, opacity 0.4s ease-in-out;
+    }
+
+    .bubble {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--text-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        animation: float 5s ease-in-out infinite;
+    }
+
+    .bubble:hover {
+        transform: translateY(-10px) scale(1.1);
+        background: var(--accent-color);
+        box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3);
+    }
+    
+    .bubble.active {
+        background: var(--accent-color);
+        transform: scale(1.1);
+        animation: none;
+    }
+    
+    @keyframes float-nav {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50% { transform: translateX(-50%) translateY(-5px); }
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .bubble:nth-child(2) { animation-delay: 0.5s; }
+    .bubble:nth-child(3) { animation-delay: 1s; }
+    .bubble:nth-child(4) { animation-delay: 1.5s; }
+    .bubble:nth-child(5) { animation-delay: 2s; }
+
+    /* NEW: Styles for hiding the nav bar */
+    .bubble-nav.hidden {
+        opacity: 0;
+        transform: translateX(-50%) translateY(150px); /* Slide down and out */
+        pointer-events: none; /* Disable clicks when hidden */
+    }
+
+    .toggle-nav-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 1001;
+        width: 50px;
+        height: 50px;
+        background: var(--text-dark);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        font-size: 1.2rem;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        transition: transform 0.3s ease, background-color 0.3s ease;
+    }
+    
+    .toggle-nav-btn:hover {
+        transform: scale(1.1);
+        background-color: var(--accent-color);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 900px) {
+        .main-container {
+            flex-direction: column;
+        }
+        .sidebar-feed {
+            width: 100%;
+        }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-container">
+    <aside class="sidebar-feed card">
+      <h3>Recent Activity</h3>
+      <ul class="feed-list">
+        <li>📝 Jane: “Loving the new history module!”</li>
+        <li>📸 Mike shared a new quiz score.</li>
+        <li>🎯 The weekly leaderboard has been updated.</li>
+        <li>💡 Victor asked a question about physics.</li>
+      </ul>
+    </aside>
+
+    <div class="content-sections">
+      <section id="community" class="card">
+        <h2>Welcome to the KnowVa Community</h2>
+        <p>
+          This is your space to connect with fellow learners, share insights, tackle challenging questions, and celebrate victories—big or small.
+        </p>
+        <div class="post">
+          <strong>Gabriel:</strong> “Check out this new math trick! It really helped me improve my problem-solving speed.”
+          <div class="comments">
+            <input type="text" placeholder="Add a comment..." />
+          </div>
+        </div>
+      </section>
+
+      <section id="friends" class="card">
+        <h2>Your Friends</h2>
+        <p>
+          Stay connected with your study buddies and learning partners! Visit their profiles, send messages, and team up for new activities.
+        </p>
+        <ul>
+          <li>Michael ✅ – “Up for a history challenge?”</li>
+          <li>Kagwe ✅ – “Working on the science quest.”</li>
+          <li>Victor ✅ – “Anyone want to join a study group?”</li>
+        </ul>
+      </section>
+
+      <section id="leaderboard" class="card">
+        <h2>Top Learners This Week</h2>
+        <p>
+          Here are the most active and high-achieving learners. Keep learning and sharing to get your name on the board!
+        </p>
+        <ol>
+          <li>🌟 Jane – 1200pts | Streak: 18 days</li>
+          <li>🌟 Gabriel – 1150pts | Streak: 15 days</li>
+          <li>🌟 Michael – 1100pts | Streak: 14 days</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+        <nav class="bubble-nav">
+            <a href="/home" class="bubble" title="Home"><i class="fas fa-home"></i></a>
+            <a href="/courses" class="bubble" title="Courses"><i class="fas fa-book"></i></a>
+            <a href="/profile" class="bubble" title="Profile"><i class="fas fa-user"></i></a>
+            <a href="/achievements" class="bubble" title="Achievements"><i class="fas fa-trophy"></i></a>
+            <a href="/social" class="bubble active" title="Social"><i class="fas fa-users"></i></a>
+            <a href="/contact" class="bubble" title="Contact"><i class="fas fa-envelope"></i></a>
+            <a href="/settings" class="bubble" title="Settings"><i class="fas fa-gear"></i></a>
+        </nav>
+
+  <!-- NEW: Button to toggle the navigation bar -->
+  <button id="toggleNavBtn" class="toggle-nav-btn" title="Toggle Navigation">
+      <i class="fas fa-eye-slash"></i>
+  </button>
+
+  <script>
+    // NEW: JavaScript to handle the hide/show functionality
+    document.addEventListener('DOMContentLoaded', () => {
+        const navBar = document.querySelector('.bubble-nav');
+        const toggleBtn = document.getElementById('toggleNavBtn');
+        const toggleIcon = toggleBtn.querySelector('i');
+
+        if (navBar && toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                navBar.classList.toggle('hidden');
+
+                // Change the icon based on visibility
+                if (navBar.classList.contains('hidden')) {
+                    toggleIcon.classList.remove('fa-eye-slash');
+                    toggleIcon.classList.add('fa-eye');
+                    toggleBtn.setAttribute('title', 'Show Navigation');
+                } else {
+                    toggleIcon.classList.remove('fa-eye');
+                    toggleIcon.classList.add('fa-eye-slash');
+                    toggleBtn.setAttribute('title', 'Hide Navigation');
+                }
+            });
+        }
+    });
+  </script>
+    <script src="/Global.js"></script>
+
+</body>
+</html>

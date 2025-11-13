@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Achievements | KnowVa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #E8E9F3;
+            --text-dark: #001514;
+            --accent-color: #6B0504;
+            --surface-color: #FFFFFF;
+            --border-color: #D1D5DB;
+            --text-muted: #6c757d;
+            --warning-color: #D45D07;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            padding: 40px 20px 120px 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-bottom: 7%;
+        }
+
+        .header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+        
+        .stat-card .value i {
+            font-size: 1.5rem;
+            color: var(--warning-color);
+        }
+
+        .stat-card .label {
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background-color: var(--surface-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* Badge Grid */
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .badge-card {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .badge-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+
+        .badge-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .badge-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        
+        /* Locked State */
+        .badge-card.locked {
+            filter: grayscale(100%);
+            opacity: 0.6;
+        }
+        
+        .badge-card.locked .lock-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 21, 20, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--surface-color);
+        }
+
+        /* Recent Unlocks List */
+        .recent-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .recent-list li {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .recent-list .icon {
+            font-size: 1.2rem;
+            color: var(--accent-color);
+        }
+        .recent-list .details {
+            flex-grow: 1;
+        }
+        .recent-list .title {
+            font-weight: 600;
+        }
+        .recent-list .date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* --- Floating Bubble Navigation --- */
+        .bubble-nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+            padding: 15px 25px;
+            background: rgba(0, 21, 20, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: float-nav 6s ease-in-out infinite;
+        }
+
+        .bubble {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: float 5s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bubble:hover {
+            transform: translateY(-10px) scale(1.1);
+            background: var(--accent-color);
+            box-shadow: 0 15px 25px rgba(107, 5, 4, 0.2);
+        }
+
+        .bubble.active {
+            background: var(--accent-color);
+            transform: scale(1.1);
+            animation: none;
+        }
+
+        @keyframes float-nav { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        
+        .bubble:nth-child(2) { animation-delay: 0.5s; }
+        .bubble:nth-child(3) { animation-delay: 1s; }
+        .bubble:nth-child(4) { animation-delay: 1.5s; }
+        .bubble:nth-child(5) { animation-delay: 2s; }
+        .bubble:nth-child(6) { animation-delay: 2.5s; }
+        .bubble:nth-child(7) { animation-delay: 3s; }
+        .bubble:nth-child(8) { animation-delay: 3.5s; }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Your Achievements</h1>
+            <p>Track your progress, celebrate your milestones, and see what you've accomplished on your learning journey.</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+<<<<<<< HEAD
+                    <div class="value" id="points-value">0</div>
+                    <div class="label">Total Points Earned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="modules-completed">0</div>
+                    <div class="label">Modules Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="day-streak">0 <i class="fas fa-fire"></i></div>
+                    <div class="label">Day Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="avg-quiz-score">—</div>
+                    <div class="label">Average Quiz Score</div>
+                </div>
+=======
+                <div class="value">15,800</div>
+                <div class="label">Total Points Earned</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">12</div>
+                <div class="label">Courses Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">24 <i class="fas fa-fire"></i></div>
+                <div class="label">Day Streak</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">92%</div>
+                <div class="label">Average Quiz Score</div>
+            </div>
+>>>>>>> 13c49af4bf14daf16b9d0da4e82a4ee30fd7e298
+        </div>
+
+        <div class="main-grid">
+            <div class="card">
+                <h2>Badge Collection</h2>
+                <div class="badge-grid" id="badgeGrid">
+                    <!-- Badges will be loaded dynamically -->
+                    <p style="text-align: center; color: var(--text-muted);">Loading achievements...</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Latest Unlocks</h2>
+                <ul class="recent-list" id="recentList">
+                    <li style="text-align: center; color: var(--text-muted);">Loading achievements...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bubble-nav">
+        <a href="/home" class="bubble" title="Home"><i class="fas fa-home"></i></a>
+        <a href="/courses" class="bubble" title="Courses"><i class="fas fa-book"></i></a>
+        <a href="/profile" class="bubble" title="Profile"><i class="fas fa-user"></i></a>
+        <a href="/achievements" class="bubble active" title="Achievements"><i class="fas fa-trophy"></i></a>
+        <a href="/social" class="bubble" title="Social"><i class="fas fa-users"></i></a>
+        <a href="/contact" class="bubble" title="Contact"><i class="fas fa-envelope"></i></a>
+        <a href="/settings" class="bubble" title="Settings"><i class="fas fa-gear"></i></a>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const style = document.createElement('style');
+            style.textContent = `
+                .bubble .ripple {
+                    position: absolute;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.6);
+                    transform: scale(0);
+                    animation: ripple-animation 0.6s linear;
+                    pointer-events: none;
+                }
+                @keyframes ripple-animation { to { transform: scale(2.5); opacity: 0; } }
+            `;
+            document.head.appendChild(style);
+
+            document.querySelectorAll('.bubble').forEach(bubble => {
+                bubble.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.classList.add('ripple');
+                    
+                    const existingRipple = this.querySelector('.ripple');
+                    if (existingRipple) existingRipple.remove();
+                    
+                    this.appendChild(ripple);
+                    setTimeout(() => { ripple.remove(); }, 600);
+                });
+            });
+        });
+    </script>
+<<<<<<< HEAD
+    <script>
+        // Achievement definitions with all metadata
+        const allAchievements = [
+            { id: 'First Steps', name: 'First Steps', icon: 'fa-rocket', description: 'Completed your first learning module.' },
+            { id: 'Quiz Whiz', name: 'Quiz Whiz', icon: 'fa-star', description: 'Scored 100% on any quiz.' },
+            { id: 'Streak Starter', name: 'Streak Starter', icon: 'fa-fire', description: 'Maintained a 7-day login streak.' },
+            { id: 'Community Member', name: 'Community Member', icon: 'fa-users', description: 'Made your first post in the social hub.' },
+            { id: 'Course Conqueror', name: 'Course Conqueror', icon: 'fa-graduation-cap', description: 'Complete an entire subject curriculum.' },
+            { id: 'Subject Matter Expert', name: 'Subject Matter Expert', icon: 'fa-brain', description: 'Complete all modules in one subject.' },
+            { id: 'Perfect Month', name: 'Perfect Month', icon: 'fa-calendar-check', description: 'Log in every day for 30 days.' },
+            { id: 'Top Learner', name: 'Top Learner', icon: 'fa-trophy', description: 'Reach the #1 spot on the weekly leaderboard.' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const pointsEl = document.getElementById('points-value');
+            const badgeGrid = document.getElementById('badgeGrid');
+            const recentList = document.getElementById('recentList');
+
+            async function loadAchievements() {
+                try {
+                    const res = await fetch('/api/me', { credentials: 'same-origin' });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    
+                    // Update points
+                    if (pointsEl) pointsEl.textContent = (data.points || 0).toLocaleString();
+                    // Update courses completed
+                    const coursesEl = document.getElementById('courses-completed');
+                    if (coursesEl) coursesEl.textContent = (data.completedModules || []).length;
+                    // Update average quiz score (if available)
+                    const avgEl = document.getElementById('avg-quiz-score');
+                    if (avgEl) avgEl.textContent = (typeof data.averageQuizScore === 'number') ? `${data.averageQuizScore}%` : '—';
+
+                    // Get user's earned badges
+                    const earnedBadges = data.badges || [];
+
+                    // Render all badges
+                    badgeGrid.innerHTML = allAchievements.map(achievement => {
+                        const isEarned = earnedBadges.includes(achievement.id);
+                        const badgeClass = isEarned ? 'unlocked' : 'locked';
+                        const lockHTML = !isEarned ? '<div class="lock-overlay"><i class="fas fa-lock"></i></div>' : '';
+                        
+                        return `
+                            <div class="badge-card ${badgeClass}">
+                                <div class="badge-icon"><i class="fas ${achievement.icon}"></i></div>
+                                <h3>${achievement.name}</h3>
+                                <p>${achievement.description}</p>
+                                ${lockHTML}
+                            </div>
+                        `;
+                    }).join('');
+
+                    // Render recent unlocks using badgeHistory if available, otherwise fall back to badge list
+                    const badgeHistory = data.badgeHistory || [];
+                    if (badgeHistory.length > 0) {
+                        // sort descending by date
+                        badgeHistory.sort((a,b) => new Date(b.date) - new Date(a.date));
+                        recentList.innerHTML = badgeHistory.slice(0,3).map(entry => {
+                            const achievement = allAchievements.find(a => a.id === entry.name) || { name: entry.name, icon: 'fa-trophy' };
+                            const d = new Date(entry.date);
+                            const daysAgo = Math.floor((Date.now() - d.getTime()) / (24 * 60 * 60 * 1000));
+                            const dateText = daysAgo === 0 ? 'Today' : daysAgo === 1 ? '1 day ago' : `${daysAgo} days ago`;
+                            return `
+                                <li>
+                                    <div class="icon"><i class="fas ${achievement.icon}"></i></div>
+                                    <div class="details">
+                                        <div class="title">${achievement.name}</div>
+                                        <div class="date">Unlocked ${dateText}</div>
+                                    </div>
+                                </li>
+                            `;
+                        }).join('');
+                    } else if (earnedBadges.length > 0) {
+                        recentList.innerHTML = earnedBadges.slice(0, 3).map(badgeName => {
+                            const achievement = allAchievements.find(a => a.id === badgeName);
+                            if (!achievement) return '';
+                            return `
+                                <li>
+                                    <div class="icon"><i class="fas ${achievement.icon}"></i></div>
+                                    <div class="details">
+                                        <div class="title">${achievement.name}</div>
+                                        <div class="date">Unlocked recently</div>
+                                    </div>
+                                </li>
+                            `;
+                        }).join('');
+                    } else {
+                        recentList.innerHTML = '<li style="text-align: center; color: var(--text-muted);">No achievements unlocked yet. Keep learning!</li>';
+                    }
+                } catch (err) {
+                    console.error('Failed to load achievements', err);
+                }
+            }
+
+            loadAchievements();
+        });
+    </script>
+=======
+>>>>>>> 13c49af4bf14daf16b9d0da4e82a4ee30fd7e298
+</body>
+</html>

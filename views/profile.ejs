@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Profile | KnowVa</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* --- Globals & Color Palette --- */
+    :root {
+      --ghost-white: #F8F8FF;
+      --dark-purple: #271F30;
+      --engineering-orange: #D00000;
+
+      --c-bg: var(--ghost-white);
+      --c-surface: #FFFFFF;
+      --c-primary-text: var(--dark-purple);
+      --c-secondary-text: #6c757d;
+      --c-accent: var(--engineering-orange);
+      --c-border: #e0e0e0;
+      --c-button-bg: #efefef;
+      --c-button-text: var(--dark-purple);
+      --c-placeholder-bg: #efefef;
+      --c-placeholder-icon: #a0aec0;
+      --c-modal-overlay: rgba(0,0,0,0.6);
+      --c-success: #2f855a;
+      --c-danger: #e53e3e;
+    }
+
+    html.dark-theme {
+      --c-bg: var(--dark-purple);
+      --c-surface: #3a3145;
+      --c-primary-text: var(--ghost-white);
+      --c-secondary-text: #a8a8a8;
+      --c-border: #4a4253;
+      --c-button-bg: #4a4253;
+      --c-button-text: var(--ghost-white);
+      --c-placeholder-bg: #4a4253;
+      --c-placeholder-icon: #718096;
+      --c-modal-overlay: rgba(0,0,0,0.8);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html.no-transition * { transition: none !important; }
+    body { font-family: 'Poppins', sans-serif; background: var(--c-bg); color: var(--c-primary-text); line-height: 1.6; padding-bottom: 120px; transition: background-color 0.3s, color 0.3s; }
+    
+    /* --- Main Layout --- */
+    .profile-container { max-width: 935px; margin: 30px auto; padding: 0 20px; animation: fadeIn 0.8s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* --- Profile Header --- */
+    .profile-header { display: flex; margin-bottom: 24px; }
+    .profile-picture-container { margin-right: 60px; flex-shrink: 0; cursor: pointer; position: relative; }
+    .profile-picture-wrapper { width: 150px; height: 150px; border-radius: 50%; position: relative; background-color: var(--c-placeholder-bg); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .profile-picture-container:hover .pfp-edit-overlay { transform: scale(1.1); opacity: 1; }
+    .pfp-edit-overlay { position: absolute; bottom: 5px; right: 5px; width: 36px; height: 36px; border-radius: 50%; background: var(--c-surface); color: var(--c-primary-text); display: flex; align-items: center; justify-content: center; opacity: 0.9; transition: all 0.3s ease; font-size: 0.9rem; border: 1px solid var(--c-border); box-shadow: 0 2px 4px rgba(0,0,0,0.1); pointer-events: auto; }
+    .profile-picture { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .pfp-placeholder { font-size: 5rem; color: var(--c-placeholder-icon); }
+    .profile-info { flex-grow: 1; padding-top: 10px; }
+    .profile-info-header { display: flex; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    #displayUsername { font-size: 1.75rem; font-weight: 300; margin-right: 20px; }
+    .profile-role { 
+      color: var(--c-secondary-text); 
+      margin-bottom: 15px; 
+      font-weight: 500;
+      padding: 4px 12px;
+      background: var(--c-button-bg);
+      border-radius: 20px;
+      display: inline-block;
+    }
+    .profile-actions button, .profile-actions a { 
+      background-color: var(--c-button-bg); 
+      border: 1px solid var(--c-border); 
+      color: var(--c-button-text); 
+      border-radius: 8px; 
+      padding: 7px 16px; 
+      font-weight: 600; 
+      cursor: pointer; 
+      margin-right: 10px; 
+      text-decoration: none; 
+      font-size: 0.9rem; 
+      transition: all 0.2s; 
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-actions button:hover, .profile-actions a:hover { background-color: var(--c-border); }
+    .admin-panel-link {
+      background: var(--c-accent) !important;
+      color: white !important;
+      border-color: var(--c-accent) !important;
+    }
+    .admin-panel-link:hover {
+      background: #b80000 !important;
+      transform: translateY(-1px);
+    }
+    .profile-stats { display: flex; gap: 40px; margin-bottom: 15px; }
+    .stat { font-size: 1rem; } .stat strong { font-weight: 600; }
+    .profile-about-me { margin-top: 10px; }
+    .profile-about-me p { line-height: 1.5; font-weight: 500; white-space: pre-wrap; }
+    
+    /* Divider & Content */
+    .divider { border-top: 1px solid var(--c-border); margin: 0; }
+    .profile-content { padding-top: 20px; }
+    .content-section { margin-bottom: 24px; }
+    .content-section h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; color: var(--c-primary-text); }
+    .content-section p { line-height: 1.5; white-space: pre-wrap; }
+    .connections-list { display: flex; flex-wrap: wrap; gap: 15px; }
+    .connection-link { color: var(--c-primary-text); text-decoration: none; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 8px; background-color: var(--c-button-bg); transition: background-color 0.2s; }
+    .connection-link:hover { background-color: var(--c-border); }
+    .interests-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .interest-tag { background: var(--c-button-bg); color: var(--c-primary-text); padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; }
+    .bio-details { margin-top: 10px; font-size: 0.9rem; color: var(--c-secondary-text); display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
+    
+    /* Modals */
+    .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: var(--c-modal-overlay); align-items: center; justify-content: center; }
+    .modal.show { display: flex; }
+    .modal-content { background-color: var(--c-surface); margin: auto; padding: 30px; border: 1px solid var(--c-border); width: 90%; max-width: 600px; border-radius: 12px; position: relative; animation: slideIn 0.3s ease-out; }
+    @keyframes slideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .close-btn { color: var(--c-secondary-text); position: absolute; top: 0.9375rem; right: 1.25rem; font-size: 1.75rem; font-weight: bold; cursor: pointer; }
+    .close-btn:hover { color: var(--c-primary-text); }
+    .modal h2 { margin-bottom: 20px; text-align: center; }
+
+    /* Form Styles */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-group { margin-bottom: 20px; }
+    .full-width { grid-column: 1 / -1; }
+    label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--c-secondary-text); }
+    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--c-border); border-radius: 6px; font-size: 1rem; background-color: var(--c-bg); color: var(--c-primary-text); transition: border-color 0.2s, box-shadow 0.2s; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--c-accent); }
+    textarea { resize: vertical; min-height: 100px; }
+    .social-link-group { display: flex; align-items: center; gap: 10px; }
+    .social-link-group i { color: var(--c-secondary-text); width: 16px; text-align: center; }
+    .interests-container { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border: 1px solid var(--c-border); border-radius: 8px; margin-bottom: 10px; min-height: 40px; }
+    .tag { background: var(--c-button-bg); color: var(--c-primary-text); padding: 5px 12px; border-radius: 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 5px; }
+    .tag .remove-tag { cursor: pointer; font-weight: bold; }
+    .save-btn { margin-top: 10px; padding: 14px; background-color: var(--c-accent); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .save-btn:hover { opacity: 0.85; } .save-btn.success { background-color: var(--c-success); } .save-btn:disabled { background-color: #a0aec0; cursor: not-allowed; }
+
+    /* PFP Modal Styles */
+    #pfpModal .modal-content { max-width: 650px; }
+    .pfp-options { list-style: none; margin-bottom: 20px; }
+    .pfp-options li { padding: 14px 20px; cursor: pointer; font-weight: 500; text-align: center; border-bottom: 1px solid var(--c-border); transition: background-color 0.2s; }
+    .pfp-options li:first-child { border-top: 1px solid var(--c-border); }
+    .pfp-options li:hover { background-color: var(--c-button-bg); }
+    .pfp-options li.danger { color: var(--c-danger); }
+    .pfp-gallery { padding: 0 10px; max-height: 50vh; overflow-y: auto; }
+    .pfp-gallery h4 { font-size: 0.9rem; color: var(--c-secondary-text); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px; }
+    .pfp-image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+    .pfp-image-grid img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+    .pfp-image-grid img:hover { transform: scale(1.05); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    
+    /* Bubble Nav & Toast */
+    .bubble-nav { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 15px; padding: 15px 25px; background: rgba(39, 31, 48, 0.85); backdrop-filter: blur(10px); border-radius: 50px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); animation: float-nav 6s ease-in-out infinite; z-index: 1000; }
+    html.dark-theme .bubble-nav { background: rgba(26, 32, 44, 0.85); }
+    .bubble { width: 60px; height: 60px; border-radius: 50%; background: var(--dark-purple); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; cursor: pointer; text-decoration: none; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); animation: float 5s ease-in-out infinite; position: relative; overflow: hidden; }
+    html.dark-theme .bubble { background: #1a202c; }
+    .bubble:hover { transform: translateY(-10px) scale(1.1); background: var(--c-accent); box-shadow: 0 15px 25px rgba(208, 0, 0, 0.3); }
+    .bubble.active { background: var(--c-accent); transform: scale(1.1); }
+    @keyframes float-nav { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .bubble:nth-child(2) { animation-delay: 0.5s; } .bubble:nth-child(3) { animation-delay: 1s; } .bubble:nth-child(4) { animation-delay: 1.5s; } .bubble:nth-child(5) { animation-delay: 2s; } .bubble:nth-child(6) { animation-delay: 2.5s; } .bubble:nth-child(7) { animation-delay: 3s; }
+    .ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.6); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+    @keyframes ripple-animation { to { transform: scale(2.5); opacity: 0; } }
+    .toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); padding: 12px 25px; border-radius: 8px; background-color: var(--c-success); color: white; font-weight: 500; box-shadow: 0 5px 15px rgba(0,0,0,0.2); transition: bottom 0.5s ease-in-out; z-index: 3000; }
+    .toast.show { bottom: 120px; }
+    .toast.error { background-color: var(--c-danger); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .profile-header { flex-direction: column; align-items: center; text-align: center; }
+      .profile-picture-container { margin-right: 0; margin-bottom: 20px; }
+      .profile-info-header { justify-content: center; }
+      .profile-stats { justify-content: center; gap: 20px; }
+      .profile-info { text-align: center; }
+      .profile-about-me p { text-align: center; }
+      body { padding-bottom: 100px; }
+      .bubble-nav { bottom: 20px; padding: 10px 15px; gap: 10px; }
+      .bubble { width: 50px; height: 50px; font-size: 1.2rem; }
+      .toast.show { bottom: 100px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .profile-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+      .profile-actions button, .profile-actions a { margin-right: 0; }
+    }
+  </style>
+  <script>
+    (function() {
+      try {
+        const settingsRaw = localStorage.getItem('user_settings_v3');
+        if (settingsRaw) {
+          const settings = JSON.parse(settingsRaw);
+          if (settings.theme === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+          }
+          if(settings.font) document.documentElement.style.fontFamily = settings.font;
+          if(settings.textSize) document.documentElement.style.fontSize = `${settings.textSize}px`;
+        }
+        document.documentElement.classList.add('no-transition');
+      } catch (e) { console.warn('Could not apply pre-load settings', e); }
+    })();
+  </script>
+</head>
+<body>
+  <script>
+    // Expose server-side user and profile to client JS so profile page prefers server values
+    window.__USER__ = <%- JSON.stringify(user || {}) %>;
+    window.__SERVER_PROFILE__ = <%- JSON.stringify(typeof profile !== 'undefined' ? profile : {}) %>;
+  </script>
+  
+  <main class="profile-container">
+    <header class="profile-header">
+      <div class="profile-picture-container" id="pfpContainer">
+        <div class="profile-picture-wrapper">
+          <div class="pfp-placeholder" id="pfpPlaceholder"><i class="fas fa-user"></i></div>
+          <img src="" class="profile-picture" id="profilePicture" alt="Profile picture" style="display: none;">
+        </div>
+        <div class="pfp-edit-overlay" id="pfpEditBtn"><i class="fas fa-pencil-alt"></i></div>
+      </div>
+      <section class="profile-info">
+        <div class="profile-info-header">
+          <h1 id="displayUsername" data-i18n="username_placeholder"><%= user && user.name ? user.name : 'Username' %></h1>
+          <div class="profile-actions">
+            <button id="openModalBtn" data-i18n="editProfile">
+              <i class="fas fa-edit"></i> Edit Profile
+            </button>
+            <% if (user.role === 'Admin') { %>
+              <a href="/admin/schools" class="admin-panel-link">
+                <i class="fas fa-school"></i> Manage Schools
+              </a>
+            <% } %>
+            <% if (user.role === 'School Representative') { %>
+              <a href="/school/manage" class="admin-panel-link">
+                <i class="fas fa-chalkboard-teacher"></i> Manage My School
+              </a>
+            <% } %>
+            <a href="/logout" title="Logout">
+              <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+          </div>
+        </div>
+        <div class="profile-role">
+          <i class="fas fa-user-shield"></i> <%= user.role %>
+          <% if (user.school) { %>
+            | School: <%= user.school %>
+          <% } else if (user.schoolCode) { %>
+            | School Code: <%= user.schoolCode %>
+          <% } %>
+        </div>
+        <div class="profile-stats">
+          <div class="stat"><strong id="followersCount">0</strong> <span data-i18n="followers">Followers</span></div>
+          <div class="stat"><strong id="followingCount">0</strong> <span data-i18n="following">Following</span></div>
+          <div class="stat"><strong id="friendsCount">0</strong> <span data-i18n="friends">Friends</span></div>
+        </div>
+        <div class="profile-about-me" id="aboutMeDisplayContainer" style="display: none;">
+          <p id="displayAboutMe"></p>
+        </div>
+      </section>
+    </header>
+    <hr class="divider"/>
+    <div class="profile-content">
+        <div class="content-section" id="bioSection" style="display: none;">
+          <h3 data-i18n="bio">Bio</h3>
+          <p id="displayBio"></p>
+          <div class="bio-details">
+            <span id="displayPronouns"></span>
+            <span id="displayLocation"></span>
+          </div>
+        </div>
+        <div class="content-section" id="connectionsSection" style="display: none;">
+            <h3 data-i18n="connections">Connections</h3>
+            <div class="connections-list" id="displayConnections"></div>
+        </div>
+        <div class="content-section" id="interestsSection" style="display: none;">
+            <h3 data-i18n="interests">Interests</h3>
+            <div class="interests-list" id="displayInterests"></div>
+        </div>
+    </div>
+  </main>
+  
+  <div id="editProfileModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="closeModalBtn">&times;</span>
+      <h2 data-i18n="editProfile">Edit Profile</h2>
+      <form id="profileForm">
+        <div class="profile-picture-wrapper" id="modalPfpTrigger" style="width: 100px; height: 100px; margin: 0 auto 20px; cursor: pointer;" data-i18n-title="changeProfilePhoto" aria-label="Change profile picture">
+            <div class="pfp-placeholder" id="modalPfpPlaceholder" style="font-size: 3rem;"><i class="fas fa-user"></i></div>
+            <img src="" class="profile-picture" id="modalProfilePicture" alt="Profile picture preview" style="display: none;">
+        </div>
+        
+        <div class="form-grid">
+            <div class="form-group"><label for="username" data-i18n="username">Username</label><input type="text" id="username" placeholder="e.g., janedoe"></div>
+            <div class="form-group"><label for="pronouns" data-i18n="pronouns">Pronouns</label><select id="pronouns"><option value="" data-i18n="selectPronouns">Select Pronouns</option><option>She/Her</option><option>He/Him</option><option>They/Them</option><option>Other</option></select></div>
+        </div>
+        <div class="form-group full-width"><label for="aboutMe" data-i18n="aboutMeShort">About Me (short summary)</label><textarea id="aboutMe" rows="3" maxlength="250" placeholder="A short tagline about you..."></textarea></div>
+        <div class="form-group full-width"><label for="bio" data-i18n="bio">Bio</label><textarea id="bio" rows="3" maxlength="1500" placeholder="Let people know more about you, your hobbies, etc..."></textarea></div>
+        <div class="form-group full-width"><label for="location" data-i18n="location">Location</label><input type="text" id="location" placeholder="e.g., San Francisco, CA"></div>
+        <div class="form-grid">
+            <div class="form-group"><label>Twitter</label><div class="social-link-group"><i class="fab fa-twitter"></i><input type="text" id="twitter" placeholder="twitter_handle"></div></div>
+            <div class="form-group"><label>GitHub</label><div class="social-link-group"><i class="fab fa-github"></i><input type="text" id="github" placeholder="github_username"></div></div>
+            <div class="form-group"><label>Instagram</label><div class="social-link-group"><i class="fab fa-instagram"></i><input type="text" id="instagram" placeholder="instagram_username"></div></div>
+            <div class="form-group"><label>Discord</label><div class="social-link-group"><i class="fab fa-discord"></i><input type="text" id="discord" placeholder="discord_username#1234"></div></div>
+            <div class="form-group"><label>Facebook</label><div class="social-link-group"><i class="fab fa-facebook"></i><input type="text" id="facebook" placeholder="facebook.username"></div></div>
+            <div class="form-group"><label>YouTube</label><div class="social-link-group"><i class="fab fa-youtube"></i><input type="text" id="youtube" placeholder="@youtube_handle"></div></div>
+        </div>
+         <div class="form-group full-width"><label>Website</label><div class="social-link-group"><i class="fas fa-globe"></i><input type="text" id="website" placeholder="your-website.com"></div></div>
+
+        <div class="form-group full-width">
+            <label for="interestInput" data-i18n="interests">Interests</label>
+            <div id="interestsContainer" class="interests-container"></div>
+            <input type="text" id="interestInput" data-i18n-placeholder="interestsPlaceholder" placeholder="Add an interest and press Enter">
+        </div>
+        <button type="submit" class="save-btn" id="saveBtn"><i class="fas fa-save"></i><span data-i18n="saveChanges">Save Changes</span></button>
+      </form>
+    </div>
+  </div>
+  
+  <div id="pfpModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="closePfpModalBtn">&times;</span>
+      <h2 data-i18n="changeProfilePhoto">Change Profile Photo</h2>
+      <ul class="pfp-options">
+          <li id="uploadPfpBtn" data-i18n="browseFiles">Browse Files</li>
+          <li id="webPfpBtn" data-i18n="browseWeb">Browse Photos from the Web</li>
+          <li id="removePfpBtn" class="danger" data-i18n="removePhoto">Remove Current Photo</li>
+      </ul>
+      <div class="pfp-gallery">
+        <h4 data-i18n="stockPhotos">Stock Photos</h4>
+        <div class="pfp-image-grid" id="stockPhotosGrid">
+          <!-- Stock photos are unchanged -->
+          <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=200" alt="Stock Photo: Laptop with code"><img src="https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?q=80&w=200" alt="Stock Photo: The Earth from space"><img src="https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?q=80&w=200" alt="Stock Photo: Mountain landscape"><img src="https://images.unsplash.com/photo-1472214103451-9374bd1c798e?q=80&w=200" alt="Stock Photo: Grassy field"><img src="https://images.unsplash.com/photo-1532274402911-5a369e4c4bb5?q=80&w=200" alt="Stock Photo: Lake with wooden dock"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=200" alt="Stock Photo: Starry mountain"><img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=200" alt="Stock Photo: Green valley"><img src="https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?q=80&w=200" alt="Stock Photo: Beach at sunset"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200" alt="Stock Photo: Portrait of a woman"><img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200" alt="Stock Photo: Portrait of a man"><img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=200" alt="Stock Photo: A cat"><img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?q=80&w=200" alt="Stock Photo: A dog"><img src="https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?q=80&w=200" alt="Stock Photo: Cat with glasses"><img src="https://images.unsplash.com/photo-1538370965046-79c0d6907d47?q=80&w=200" alt="Stock Photo: Galaxy"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=200" alt="Stock Photo: Earth from space"><img src="https://images.unsplash.com/photo-1543362906-acfc16c67564?q=80&w=200" alt="Stock Photo: Stack of books"><img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=200" alt="Stock Photo: Library"><img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?q=80&w=200" alt="Stock Photo: Healthy salad"><img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=200" alt="Stock Photo: Breakfast food"><img src="https://images.unsplash.com/photo-1508921912186-1d1a45ebb3c1?q=80&w=200" alt="Stock Photo: Camera on a desk"><img src="https://images.unsplash.com/photo-1485579149621-3123dd979885?q=80&w=200" alt="Stock Photo: Person with headphones"><img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=200" alt="Stock Photo: Music notes"><img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=200" alt="Stock Photo: Team working together"><img src="https://images.unsplash.com/photo-1552083375-1447ce886485?q=80&w=200" alt="Stock Photo: Path in forest"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=200" alt="Stock Photo: Mountain layers"><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=200" alt="Stock Photo: Sunlit forest path"><img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=200" alt="Stock Photo: Black headphones"><img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=200" alt="Stock Photo: Neon sign"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=200" alt="Stock Photo: Person lifting weights"><img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=200" alt="Stock Photo: Person running on track"><img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=200" alt="Stock Photo: Cityscape at night"><img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?q=80&w=200" alt="Stock Photo: Laptop on a desk"><img src="https://images.unsplash.com/photo-1516259762381-22954d7d3ad2?q=80&w=200" alt="Stock Photo: Code on a dark screen"><img src="https://images.unsplash.com/photo-1523961131990-5ea7c61b2107?q=80&w=200" alt="Stock Photo: Abstract network">
+        </div>
+        <hr class="divider" style="margin: 20px 0;">
+        <div id="pfpHistoryContainer" style="display: none;">
+            <h4 data-i18n="previouslyUsed">Previously Used</h4>
+            <div class="pfp-image-grid" id="pfpHistoryGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="pfpInput" accept="image/*" style="display: none;">
+  <div class="toast" id="toast">Profile Saved!</div>
+
+    <nav class="bubble-nav">
+        <a href="/home" class="bubble" title="Home" data-page="home"><i class="fas fa-home"></i></a>
+        <a href="/courses" class="bubble" title="Courses" data-page="courses"><i class="fas fa-book"></i></a>
+        <a href="/profile" class="bubble active" title="Profile" data-page="profile"><i class="fas fa-user"></i></a>
+        <a href="/achievements" class="bubble" title="Achievements" data-page="achievements"><i class="fas fa-trophy"></i></a>
+        <a href="/social" class="bubble" title="Social" data-page="social"><i class="fas fa-users"></i></a>
+        <a href="/contact" class="bubble" title="Contact" data-page="contact"><i class="fas fa-envelope"></i></a>
+        <a href="/settings" class="bubble" title="Settings" data-page="settings"><i class="fas fa-gear"></i></a>
+    </nav>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const q = (selector) => document.querySelector(selector);
+        const qa = (selector) => document.querySelectorAll(selector);
+
+        const openModalBtn = q('#openModalBtn');
+        const closeModalBtn = q('#closeModalBtn');
+        const editProfileModal = q('#editProfileModal');
+        const profileForm = q('#profileForm');
+        const toast = q('#toast');
+        const pfpContainer = q('#pfpContainer');
+        const pfpEditBtn = q('#pfpEditBtn');
+        const pfpModal = q('#pfpModal');
+        const closePfpModalBtn = q('#closePfpModalBtn');
+        const modalPfpTrigger = q('#modalPfpTrigger');
+        const pfpInput = q('#pfpInput');
+        const uploadPfpBtn = q('#uploadPfpBtn');
+        const webPfpBtn = q('#webPfpBtn');
+        const removePfpBtn = q('#removePfpBtn');
+        const stockPhotosGrid = q('#stockPhotosGrid');
+        const pfpHistoryGrid = q('#pfpHistoryGrid');
+        const pfpHistoryContainer = q('#pfpHistoryContainer');
+
+        let currentInterests = [];
+        let uiSettings = {};
+        
+        const UI_SOUNDS = {
+            toggle: new Audio("Sounds/Toggle.wav"),
+            save: new Audio("Sounds/Save.mp3"),
+        };
+        let activeSounds = { 
+            click: new Audio(), 
+            typing: new Audio() 
+        };
+
+        const PFP_HISTORY_KEY = 'userPfpHistory';
+        const MAX_PFP_HISTORY = 8;
+        const BANNED_WORDS = ['fuck', 'shit', 'bitch', 'cunt', 'asshole', 'pussy', 'dick', 'nigger', 'nigga', 'motherfucker', 'cock', 'slut', 'whore', 'faggot', 'fag', 'damn', 'hell'];
+        const SETTINGS_KEY = 'user_settings_v3';
+        
+        const maybePlay = (sound) => {
+            if (uiSettings.soundEffects && sound && sound.src) {
+                sound.currentTime = 0;
+                sound.play().catch(e => console.warn("Audio playback failed.", e));
+            }
+        };
+        
+        const showToast = (message, isError = false) => {
+            toast.textContent = message;
+            toast.className = 'toast show';
+            if (isError) toast.classList.add('error');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+            if (!isError) maybePlay(UI_SOUNDS.save);
+        };
+
+        const updatePfp = (src) => {
+            const pfpElements = qa('#profilePicture, #modalProfilePicture');
+            const placeholderElements = qa('#pfpPlaceholder, #modalPfpPlaceholder');
+            if (src) {
+                pfpElements.forEach(el => { el.src = src; el.style.display = 'block'; });
+                placeholderElements.forEach(el => { el.style.display = 'none'; });
+                savePfpToHistory(src);
+            } else {
+                pfpElements.forEach(el => { el.src = ''; el.style.display = 'none'; });
+                placeholderElements.forEach(el => { el.style.display = 'flex'; });
+            }
+        };
+
+        const savePfpToHistory = (src) => {
+            if (!src) return;
+            let history = JSON.parse(localStorage.getItem(PFP_HISTORY_KEY)) || [];
+            history = history.filter(item => item !== src);
+            history.unshift(src);
+            history = history.slice(0, MAX_PFP_HISTORY);
+            localStorage.setItem(PFP_HISTORY_KEY, JSON.stringify(history));
+            renderPfpHistory();
+        };
+
+        const renderPfpHistory = () => {
+            const history = JSON.parse(localStorage.getItem(PFP_HISTORY_KEY)) || [];
+            pfpHistoryGrid.innerHTML = '';
+            pfpHistoryContainer.style.display = history.length > 0 ? 'block' : 'none';
+            history.forEach(src => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = 'Previously used photo';
+                img.addEventListener('click', () => { updatePfp(src); pfpModal.classList.remove('show'); });
+                pfpHistoryGrid.appendChild(img);
+            });
+        };
+
+        const renderInterests = () => {
+            const container = q('#interestsContainer');
+            container.innerHTML = '';
+            currentInterests.forEach((interest, index) => {
+                const tag = document.createElement('span');
+                tag.className = 'tag';
+                tag.textContent = interest;
+                const removeBtn = document.createElement('span');
+                removeBtn.className = 'remove-tag';
+                removeBtn.innerHTML = '&times;';
+                removeBtn.onclick = () => { currentInterests.splice(index, 1); renderInterests(); };
+                tag.appendChild(removeBtn);
+                container.appendChild(tag);
+            });
+        };
+
+        const isProfane = (text) => !text ? false : BANNED_WORDS.some(word => new RegExp(`\\b${word}\\b`, 'i').test(text.toLowerCase()));
+
+        const saveProfile = () => {
+            const fieldsToCheck = [q('#username').value, q('#aboutMe').value, q('#bio').value, q('#location').value, ...currentInterests];
+            if (fieldsToCheck.some(isProfane)) {
+                showToast("Inappropriate language detected. Please revise your content.", true);
+                return;
+            }
+            const profileData = { 
+                pfp: q('#profilePicture').src, 
+                username: q('#username').value,
+                followers: q('#followersCount').textContent, 
+                following: q('#followingCount').textContent, 
+                friends: q('#friendsCount').textContent, 
+                aboutMe: q('#aboutMe').value, 
+                pronouns: q('#pronouns').value, 
+                bio: q('#bio').value, 
+                location: q('#location').value, 
+                twitter: q('#twitter').value, 
+                github: q('#github').value, 
+                instagram: q('#instagram').value, 
+                discord: q('#discord').value, 
+                facebook: q('#facebook').value, 
+                youtube: q('#youtube').value, 
+                website: q('#website').value, 
+                interests: currentInterests 
+            };
+            localStorage.setItem('userProfile', JSON.stringify(profileData));
+            loadProfile();
+            editProfileModal.classList.remove('show');
+            showToast("Profile Saved!");
+        };
+
+    const loadProfile = () => {
+      const serverUser = window.__USER__ || null;
+      const serverProfile = window.__SERVER_PROFILE__ || null;
+      const lsData = JSON.parse(localStorage.getItem('userProfile')) || {};
+
+      // If there's no data at all, show history and exit
+      if ((!lsData || Object.keys(lsData).length === 0) && (!serverProfile || Object.keys(serverProfile).length === 0)) {
+        renderPfpHistory();
+        return;
+      }
+
+      // Merge: prefer serverProfile values over localStorage so login/signup values win
+      const profileData = Object.assign({}, lsData, serverProfile || {});
+
+      // Show profile photo (prefer server profile photo)
+      updatePfp(profileData.pfp || '');
+      renderPfpHistory();
+
+      // Counts: prefer serverUser values when available
+      q('#followersCount').textContent = (serverUser && serverUser.followers) ? serverUser.followers : (profileData.followers || '0');
+      q('#followingCount').textContent = (serverUser && serverUser.following) ? serverUser.following : (profileData.following || '0');
+      q('#friendsCount').textContent = (serverUser && serverUser.friends) ? serverUser.friends.length : (profileData.friends || '0');
+
+      // Username: prefer server username (what was used to login/signup)
+      q('#displayUsername').textContent = (serverUser && serverUser.name) ? serverUser.name : (profileData.username || 'Username');
+      q('#displayAboutMe').textContent = profileData.aboutMe || '';
+      q('#aboutMeDisplayContainer').style.display = profileData.aboutMe ? 'block' : 'none';
+      q('#displayBio').textContent = profileData.bio || '';
+      q('#displayPronouns').textContent = profileData.pronouns || '';
+      q('#displayLocation').textContent = profileData.location ? `📍 ${profileData.location}` : '';
+      q('#bioSection').style.display = (profileData.bio || profileData.pronouns || profileData.location) ? 'block' : 'none';
+
+      const connections = { 
+        github: { v: profileData.github, b: 'https://github.com/', i: 'fab fa-github' }, 
+        twitter: { v: profileData.twitter, b: 'https://twitter.com/', i: 'fab fa-twitter' }, 
+        instagram: { v: profileData.instagram, b: 'https://instagram.com/', i: 'fab fa-instagram' }, 
+        facebook: { v: profileData.facebook, b: 'https://facebook.com/', i: 'fab fa-facebook' }, 
+        youtube: { v: profileData.youtube, b: 'https://youtube.com/', i: 'fab fa-youtube' }, 
+        discord: { v: profileData.discord, i: 'fab fa-discord', n: true }, 
+        website: { v: profileData.website, b: 'https://', i: 'fas fa-globe' } 
+      };
+      const connectionsList = q('#displayConnections');
+      connectionsList.innerHTML = '';
+      let hasConnections = Object.values(connections).some(c => c.v);
+      if (hasConnections) {
+        for (const k in connections) {
+          if (connections[k].v) {
+            if (connections[k].n) {
+              connectionsList.innerHTML += `<div class="connection-link"><i class="${connections[k].i}"></i> <span>${connections[k].v}</span></div>`;
+            } else {
+              const url = (k === 'website' && !connections[k].v.startsWith('http')) ? `${connections[k].b}${connections[k].v}` : `${connections[k].b}${connections[k].v}`;
+              connectionsList.innerHTML += `<a class="connection-link" href="${url}" target="_blank" rel="noopener noreferrer"><i class="${connections[k].i}"></i></a>`;
+            }
+          }
+        }
+      }
+      q('#connectionsSection').style.display = hasConnections ? 'block' : 'none';
+
+      const displayInterests = q('#displayInterests');
+      displayInterests.innerHTML = '';
+      if (profileData.interests?.length > 0) {
+        q('#interestsSection').style.display = 'block';
+        profileData.interests.forEach(i => { displayInterests.innerHTML += `<span class="interest-tag">${i}</span>`; });
+      } else {
+        q('#interestsSection').style.display = 'none';
+      }
+
+      // Fill edit form inputs - prefer serverProfile where available
+      q('#username').value = profileData.username || '';
+      q('#aboutMe').value = profileData.aboutMe || '';
+      q('#pronouns').value = profileData.pronouns || '';
+      q('#bio').value = profileData.bio || '';
+      q('#location').value = profileData.location || '';
+      for (const key in connections) { if (q(`#${key}`)) q(`#${key}`).value = connections[key].v || ''; }
+      currentInterests = profileData.interests || [];
+      renderInterests();
+    };
+        
+        const applySettings = (settings) => {
+            uiSettings = settings;
+            document.documentElement.classList.toggle('dark-theme', settings.theme === 'dark');
+            document.documentElement.style.fontFamily = settings.font;
+            document.documentElement.style.fontSize = `${settings.textSize}px`;
+            activeSounds.click.src = settings.clickSound;
+            activeSounds.typing.src = settings.typingSound;
+        };
+
+        const loadAndApplySettings = () => {
+            const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || { theme: 'light', font: "'Poppins', sans-serif", textSize: '16', language: 'en', soundEffects: true, clickSound: 'Sounds/Default-Click.mp3', typingSound: 'Sounds/Default-Key.mp3' };
+            applySettings(settings);
+        };
+
+        window.addEventListener('storage', (e) => { if (e.key === SETTINGS_KEY) loadAndApplySettings(); });
+
+        document.body.addEventListener('click', (e) => {
+            const customSoundElements = '#openModalBtn, #saveBtn';
+            if (e.target.closest(customSoundElements)) return;
+            
+            const interactiveElements = 'a, button, label, select, .pfp-options li, .remove-tag, .pfp-image-grid img, .close-btn, .bubble';
+            if (e.target.closest(interactiveElements)) maybePlay(activeSounds.click);
+        });
+        
+        document.addEventListener("keydown", (ev) => {
+          if (ev.target.matches('input[type="text"], textarea')) {
+            const skipKeys = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab", "Escape"]);
+            if (!skipKeys.has(ev.key)) maybePlay(activeSounds.typing);
+          }
+        });
+
+        openModalBtn.addEventListener('click', () => { editProfileModal.classList.add('show'); maybePlay(UI_SOUNDS.toggle); });
+        closeModalBtn.addEventListener('click', () => editProfileModal.classList.remove('show'));
+        window.addEventListener('click', (e) => {
+            if (e.target === editProfileModal) editProfileModal.classList.remove('show');
+            if (e.target === pfpModal) pfpModal.classList.remove('show');
+        });
+        profileForm.addEventListener('submit', (e) => { e.preventDefault(); saveProfile(); });
+
+        const openPfpModal = () => pfpModal.classList.add('show');
+        [pfpContainer, pfpEditBtn, modalPfpTrigger].forEach(el => el.addEventListener('click', openPfpModal));
+        closePfpModalBtn.addEventListener('click', () => pfpModal.classList.remove('show'));
+        uploadPfpBtn.addEventListener('click', () => pfpInput.click());
+        pfpInput.addEventListener('change', (e) => {
+            if (e.target.files?.[0]) {
+                const reader = new FileReader();
+                reader.onload = (event) => updatePfp(event.target.result);
+                reader.readAsDataURL(e.target.files[0]);
+                pfpModal.classList.remove('show');
+            }
+        });
+        webPfpBtn.addEventListener('click', () => window.open('https://unsplash.com/', '_blank'));
+        stockPhotosGrid.addEventListener('click', (e) => { if (e.target.tagName === 'IMG') { updatePfp(e.target.src); pfpModal.classList.remove('show'); } });
+        removePfpBtn.addEventListener('click', () => { updatePfp(null); pfpModal.classList.remove('show'); });
+
+        const interestInput = q('#interestInput');
+        interestInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && interestInput.value.trim()) {
+                e.preventDefault();
+                const newInterest = interestInput.value.trim();
+                if (isProfane(newInterest)) {
+                    showToast("Inappropriate language detected. Please revise your content.", true);
+                } else if (!currentInterests.includes(newInterest)) {
+                    currentInterests.push(newInterest);
+                    renderInterests();
+                }
+                interestInput.value = '';
+            }
+        });
+
+        qa('.bubble').forEach(bubble => {
+            bubble.addEventListener('mousedown', function(e) {
+                const rect = this.getBoundingClientRect();
+                const ripple = document.createElement('span');
+                ripple.className = 'ripple';
+                ripple.style.left = `${e.clientX - rect.left}px`;
+                ripple.style.top = `${e.clientY - rect.top}px`;
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        loadAndApplySettings();
+        loadProfile();
+        setTimeout(() => document.documentElement.classList.remove('no-transition'), 100);
+    });
+  </script>
+    <script src="/Global.js"></script>
+</body>
+</html>

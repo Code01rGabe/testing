@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Schools - KnowVa Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ghost-white: #F8F8FF;
+            --dark-purple: #271F30;
+            --engineering-orange: #D00000;
+            --success-green: #2f855a;
+            --warning-orange: #ed8936;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: var(--ghost-white);
+            color: var(--dark-purple);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .admin-header h1 {
+            color: var(--dark-purple);
+            margin-bottom: 10px;
+        }
+
+        .admin-header p {
+            color: #666;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Add School Form */
+        .add-school-form {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-purple);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--engineering-orange);
+        }
+
+        .submit-btn {
+            background: var(--engineering-orange);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #b80000;
+            transform: translateY(-2px);
+        }
+
+        /* Schools Table */
+        .schools-table-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .schools-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .schools-table th {
+            background: var(--dark-purple);
+            color: var(--ghost-white);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .schools-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .schools-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #c6f6d5;
+            color: var(--success-green);
+        }
+
+        .status-inactive {
+            background: #fed7d7;
+            color: var(--engineering-orange);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn {
+            background: #bee3f8;
+            color: #2b6cb0;
+        }
+
+        .delete-btn {
+            background: #fed7d7;
+            color: var(--engineering-orange);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--engineering-orange);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .schools-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #cbd5e0;
+        }
+
+        /* Edit Modal */
+        .modal-overlay {
+            position: fixed;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .modal-card {
+            background: white;
+            width: 520px;
+            max-width: calc(100% - 40px);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+        }
+
+        .modal-header {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:12px;
+        }
+
+        .modal-actions {
+            display:flex;
+            gap:10px;
+            justify-content:flex-end;
+            margin-top: 14px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1><i class="fas fa-school"></i> School Management</h1>
+            <p>Manage schools and generate access codes</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-number" id="totalSchools">0</div>
+                <div class="stat-label">Total Schools</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeSchools">0</div>
+                <div class="stat-label">Active Schools</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalRepresentatives">0</div>
+                <div class="stat-label">School Representatives</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalTeachers">0</div>
+                <div class="stat-label">Teachers</div>
+            </div>
+        </div>
+
+        <!-- Add School Form -->
+        <div class="add-school-form">
+            <h3 style="margin-bottom: 20px; color: var(--dark-purple);">
+                <i class="fas fa-plus-circle"></i> Add New School
+            </h3>
+            <form id="addSchoolForm">
+                <div class="form-group">
+                    <label for="schoolName">School Name</label>
+                    <input type="text" id="schoolName" name="schoolName" required 
+                           placeholder="Enter school name">
+                </div>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-plus"></i> Generate School Code & Add
+                </button>
+            </form>
+        </div>
+
+        <!-- Schools Table -->
+        <div class="schools-table-container">
+            <table class="schools-table">
+                <thead>
+                    <tr>
+                        <th>School Name</th>
+                        <th>School Representative</th>
+                        <th>Teachers</th>
+                        <th>Students</th>
+                        <th>School Code</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="schoolsTableBody">
+                    <!-- Schools will be populated here -->
+                </tbody>
+            </table>
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <i class="fas fa-school"></i>
+                <h3>No Schools Added Yet</h3>
+                <p>Add your first school using the form above</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit School Modal -->
+    <div id="editSchoolModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Edit School</h3>
+                <button onclick="document.getElementById('editSchoolModal').style.display='none'" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">&times;</button>
+            </div>
+
+            <input type="hidden" id="editSchoolId">
+
+            <div class="form-group">
+                <label for="editSchoolName">School Name</label>
+                <input type="text" id="editSchoolName" />
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="editSchoolActive" />
+                    <label for="editSchoolActive">Active</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="repSelect">School Representative</label>
+                <select id="repSelect">
+                    <option value="">-- None --</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button class="submit-btn" onclick="saveSchoolChanges()">Save Changes</button>
+                <button class="action-btn delete-btn" onclick="document.getElementById('editSchoolModal').style.display='none'">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for demonstration
+        const sampleSchools = [
+            {
+                _id: '1',
+                name: 'Central High School',
+                code: 'CHS2023',
+                isActive: true,
+                teachers: [{}, {}],
+                students: [{}, {}, {}, {}],
+                representative: {
+                    _id: '101',
+                    name: 'John Smith',
+                    email: 'john.smith@centralhigh.edu'
+                }
+            },
+            {
+                _id: '2',
+                name: 'Westside Elementary',
+                code: 'WES2023',
+                isActive: true,
+                teachers: [{}],
+                students: [{}, {}, {}],
+                representative: null
+            },
+            {
+                _id: '3',
+                name: 'Northwood Academy',
+                code: 'NWA2023',
+                isActive: false,
+                teachers: [],
+                students: [],
+                representative: {
+                    _id: '102',
+                    name: 'Sarah Johnson',
+                    email: 's.johnson@northwood.edu'
+                }
+            }
+        ];
+
+        const sampleUsers = [
+            { _id: '101', name: 'John Smith', email: 'john.smith@centralhigh.edu' },
+            { _id: '102', name: 'Sarah Johnson', email: 's.johnson@northwood.edu' },
+            { _id: '103', name: 'Michael Brown', email: 'm.brown@education.org' },
+            { _id: '104', name: 'Emily Davis', email: 'e.davis@learningsystem.edu' }
+        ];
+
+        // Load schools on page load
+        document.addEventListener('DOMContentLoaded', loadSchools);
+
+        // Add school form handler
+        document.getElementById('addSchoolForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const schoolName = document.getElementById('schoolName').value;
+
+            try {
+                // In a real app, this would be an API call
+                // For demo, we'll simulate adding a school
+                const newSchool = {
+                    _id: Date.now().toString(),
+                    name: schoolName,
+                    code: generateSchoolCode(),
+                    isActive: true,
+                    teachers: [],
+                    students: [],
+                    representative: null
+                };
+                
+                sampleSchools.push(newSchool);
+                
+                alert(`School added successfully! School Code: ${newSchool.code}`);
+                document.getElementById('addSchoolForm').reset();
+                loadSchools();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error adding school');
+            }
+        });
+
+        // Generate a random school code
+        function generateSchoolCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < 6; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        // Load schools function
+        function loadSchools() {
+            // In a real app, this would fetch from an API
+            // For demo, we'll use the sample data
+            displaySchools(sampleSchools);
+            updateStats(calculateStats(sampleSchools));
+        }
+
+        // Calculate stats from schools data
+        function calculateStats(schools) {
+            return {
+                totalSchools: schools.length,
+                activeSchools: schools.filter(s => s.isActive).length,
+                totalRepresentatives: schools.filter(s => s.representative).length,
+                totalTeachers: schools.reduce((sum, school) => sum + school.teachers.length, 0)
+            };
+        }
+
+        // Display schools in table (keep copy for editing)
+        window._adminSchools = [];
+        function displaySchools(schools) {
+            window._adminSchools = schools || [];
+            const tbody = document.getElementById('schoolsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (schools.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            tbody.innerHTML = schools.map(school => `
+                <tr>
+                    <td>${school.name}</td>
+                    <td>${school.representative ? school.representative.name : 'Not Assigned'}</td>
+                    <td>${school.teachers ? school.teachers.length : 0}</td>
+                    <td>${school.students ? school.students.length : 0}</td>
+                    <td><strong>${school.code}</strong></td>
+                    <td>
+                        <span class="status-badge ${school.isActive ? 'status-active' : 'status-inactive'}">
+                            ${school.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td class="action-buttons">
+                        <button class="action-btn edit-btn" onclick="editSchool('${school._id}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteSchool('${school._id}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Update stats
+        function updateStats(stats) {
+            document.getElementById('totalSchools').textContent = stats.totalSchools || 0;
+            document.getElementById('activeSchools').textContent = stats.activeSchools || 0;
+            document.getElementById('totalRepresentatives').textContent = stats.totalRepresentatives || 0;
+            document.getElementById('totalTeachers').textContent = stats.totalTeachers || 0;
+        }
+
+        // Edit school function - opens modal to edit and assign representative
+        async function editSchool(schoolId) {
+            const school = (window._adminSchools || []).find(s => s._id === schoolId);
+            if (!school) {
+                alert('School not found');
+                return;
+            }
+
+            // populate modal fields
+            document.getElementById('editSchoolId').value = school._id;
+            document.getElementById('editSchoolName').value = school.name || '';
+            document.getElementById('editSchoolActive').checked = !!school.isActive;
+
+            // populate representative select
+            const repSelect = document.getElementById('repSelect');
+            repSelect.innerHTML = '<option value="">-- None --</option>';
+            
+            try {
+                // In a real app, this would fetch from an API
+                // For demo, we'll use the sample data
+                sampleUsers.forEach(u => {
+                    const opt = document.createElement('option');
+                    opt.value = u._id;
+                    opt.textContent = u.name + (u.email ? ' (' + u.email + ')' : '');
+                    repSelect.appendChild(opt);
+                });
+
+                if (school.representative && school.representative._id) {
+                    repSelect.value = school.representative._id;
+                } else {
+                    repSelect.value = '';
+                }
+            } catch (err) {
+                console.error('Failed to load users for rep select', err);
+            }
+
+            // show modal
+            document.getElementById('editSchoolModal').style.display = 'flex';
+        }
+
+        // Save changes from modal
+        async function saveSchoolChanges() {
+            const id = document.getElementById('editSchoolId').value;
+            const name = document.getElementById('editSchoolName').value;
+            const isActive = document.getElementById('editSchoolActive').checked;
+            const repId = document.getElementById('repSelect').value || null;
+
+            try {
+                // In a real app, this would be an API call
+                // For demo, we'll update the sample data
+                const schoolIndex = sampleSchools.findIndex(s => s._id === id);
+                if (schoolIndex !== -1) {
+                    sampleSchools[schoolIndex].name = name;
+                    sampleSchools[schoolIndex].isActive = isActive;
+                    
+                    if (repId) {
+                        const user = sampleUsers.find(u => u._id === repId);
+                        sampleSchools[schoolIndex].representative = user;
+                    } else {
+                        sampleSchools[schoolIndex].representative = null;
+                    }
+                    
+                    alert('School updated successfully!');
+                    document.getElementById('editSchoolModal').style.display = 'none';
+                    loadSchools();
+                } else {
+                    alert('Error: School not found');
+                }
+            } catch (err) {
+                console.error('Error updating school', err);
+                alert('Error updating school');
+            }
+        }
+
+        // Delete school function
+        async function deleteSchool(schoolId) {
+            if (confirm('Are you sure you want to delete this school? This action cannot be undone.')) {
+                try {
+                    // In a real app, this would be an API call
+                    // For demo, we'll remove from the sample data
+                    const schoolIndex = sampleSchools.findIndex(s => s._id === schoolId);
+                    if (schoolIndex !== -1) {
+                        sampleSchools.splice(schoolIndex, 1);
+                        alert('School deleted successfully');
+                        loadSchools();
+                    } else {
+                        alert('Error: School not found');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error deleting school');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

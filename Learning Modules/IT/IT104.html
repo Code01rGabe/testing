@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT 104 Learning Module</title>
+    <script src="/module-completion.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #8e44ad; /* Secondary Color */
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --light-gray: #f5f5f5;
+            --medium-gray: #e0e0e0;
+            --dark-gray: #333;
+            --border-radius: 8px;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: white;
+            color: var(--dark-gray);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid var(--medium-gray);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        .module-structure {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .sidebar {
+            flex: 1;
+            min-width: 250px;
+            background-color: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .content-area {
+            flex: 3;
+            min-width: 300px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .unit-list {
+            list-style-type: none;
+        }
+
+        .unit-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            border-left: 4px solid transparent;
+        }
+
+        .unit-item:hover {
+            background-color: var(--medium-gray);
+            transform: translateX(5px);
+        }
+
+        .unit-item.active {
+            background-color: white;
+            border-left: 4px solid var(--secondary-color);
+            font-weight: bold;
+            color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .unit-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        h3 {
+            color: var(--secondary-color);
+            margin: 25px 0 10px;
+        }
+
+        p, ul {
+            margin-bottom: 15px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        .topic {
+            margin-bottom: 25px;
+        }
+
+        .code-block {
+            background-color: #f8f8f8;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            border-radius: 0 5px 5px 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .activity {
+            background-color: #fef5e7; /* Lightened secondary */
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 25px 0;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .activity h4 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #d68910; /* Darkened secondary */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        button:disabled {
+            background-color: var(--medium-gray);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: var(--medium-gray);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), #f8c471);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: right;
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+            margin-top: 5px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            border-top: 1px solid var(--medium-gray);
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+        }
+
+        /* --- Quiz Game Styles (no changes) --- */
+        .quiz-container { text-align: center; padding: 20px; }
+        .quiz-header { margin-bottom: 30px; }
+        .quiz-stats { display: flex; justify-content: space-around; margin-bottom: 20px; font-weight: bold; }
+        .question-container { background-color: var(--light-gray); padding: 25px; border-radius: var(--border-radius); margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .question-text { font-size: 1.2rem; margin-bottom: 20px; }
+        .options-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .option { padding: 15px; background-color: white; border: 2px solid var(--medium-gray); border-radius: 5px; cursor: pointer; transition: all 0.2s ease; text-align: left; }
+        .option.answered { cursor: not-allowed; }
+        .option:not(.answered):hover { border-color: var(--secondary-color); background-color: #f0f8ff; }
+        .option.selected { background-color: var(--secondary-color) !important; color: white !important; border-color: var(--secondary-color) !important; }
+        .option.correct { background-color: #d4edda !important; border-color: var(--success-color) !important; color: var(--dark-gray) !important; }
+        .option.incorrect { background-color: #f8d7da !important; border-color: var(--accent-color) !important; color: var(--dark-gray) !important; }
+        .feedback { padding: 15px; border-radius: 5px; margin-bottom: 20px; font-weight: bold; display: none; text-align: left; }
+        .feedback.correct { background-color: #d4edda; color: #155724; display: block; }
+        .feedback.incorrect { background-color: #f8d7da; color: #721c24; display: block; }
+        .quiz-controls { display: flex; justify-content: center; gap: 15px; }
+        .quiz-btn { padding: 12px 25px; font-size: 1rem; }
+        #start-quiz-btn { background-color: var(--success-color); }
+        #start-quiz-btn:hover { background-color: #27ae60; }
+        .results-container { text-align: center; padding: 30px; }
+        .score-display { font-size: 2rem; font-weight: bold; margin: 20px 0; color: var(--primary-color); }
+        .performance-feedback { margin-bottom: 30px; font-size: 1.2rem; }
+        .review-section { text-align: left; margin-top: 30px; }
+        .review-item { margin-bottom: 20px; padding: 15px; border-radius: 5px; background-color: var(--light-gray); }
+        .review-question { font-weight: bold; margin-bottom: 10px; }
+        .review-answer { margin-bottom: 5px; }
+        .review-explanation { font-size: 0.9em; color: #555; margin-top: 8px; border-left: 3px solid var(--medium-gray); padding-left: 10px; }
+        .review-correct { color: var(--success-color); }
+        .review-incorrect { color: var(--accent-color); }
+        details > summary { cursor: pointer; color: var(--secondary-color); font-weight: bold; }
+        @media (max-width: 768px) {
+            .module-structure { flex-direction: column; }
+            .sidebar { order: 2; }
+            .content-area { order: 1; }
+            .options-container { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header role="banner">
+            <h1>IT 104</h1>
+            <p class="subtitle">Cloud & Virtualization</p>
+        </header>
+
+        <main>
+            <div class="progress-container">
+                <div class="progress-bar" aria-label="Course Progress">
+                    <div class="progress" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="progress-text" id="progress-text" aria-live="polite">0% Complete</div>
+            </div>
+
+            <div class="module-structure">
+                <aside class="sidebar" role="navigation">
+                    <h3>Course Units</h3>
+                    <ul class="unit-list" id="unit-list">
+                        <!-- Unit list will be populated by JavaScript -->
+                    </ul>
+                <a href="/courses" style="text-decoration: none;"><button class="home-button" style="width: 100%; margin-top: 20px;">Back to Courses</button></a>
+                </aside>
+
+                <section class="content-area" aria-live="polite">
+                    <div id="unit-content" class="unit-content">
+                        <!-- Unit content will be populated by JavaScript -->
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button id="prev-btn" disabled>Previous</button>
+                        <button id="next-btn">Next</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer role="contentinfo">
+            <p>IT 104 Learning Module &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- IT 104 DATA ---
+        const courseData = [
+            { id: 1, title: "Introduction to Virtualization", description: "Learn the core concepts of virtualization and how it revolutionized IT.", topics: [
+                { title: "What is Virtualization?", content: "Virtualization is the process of creating a software-based, or 'virtual', representation of something, such as virtual applications, servers, storage, and networks. It is the single most effective way to reduce IT expenses while boosting efficiency for all size businesses." },
+                { title: "The Hypervisor", content: "A hypervisor (or Virtual Machine Monitor, VMM) is software that creates and runs virtual machines (VMs). The hypervisor abstracts the physical hardware from the VMs, allowing multiple VMs to run on a single physical machine. Type 1 hypervisors run directly on the host's hardware, while Type 2 hypervisors run on top of a conventional operating system." },
+                { title: "Benefits of Virtualization", content: "<ul><li><b>Server Consolidation:</b> Reduces the number of physical servers, saving on power and cooling costs.</li><li><b>Efficiency:</b> Increases utilization of hardware resources.</li><li><b>Agility & Speed:</b> VMs can be provisioned, copied, and moved in minutes.</li><li><b>Improved Disaster Recovery:</b> VMs can be easily backed up and migrated to other hardware.</li></ul>" }
+            ], activity: "Before virtualization, most servers were underutilized, often using less than 15% of their CPU capacity. How does running multiple VMs on one physical server solve this problem?" },
+            { id: 2, title: "Introduction to Cloud Computing", description: "Understand what the cloud is and the different service models it provides.", topics: [
+                { title: "Defining 'The Cloud'", content: "Cloud computing is the on-demand delivery of IT resources over the Internet with pay-as-you-go pricing. Instead of buying, owning, and maintaining your own physical data centers and servers, you can access technology services, such as computing power and storage, from a cloud provider like Amazon Web Services (AWS), Microsoft Azure, or Google Cloud." },
+                { title: "The Shared Responsibility Model", content: "In cloud computing, security is a shared responsibility between the provider and the customer. The provider is responsible for the 'security of the cloud' (e.g., physical security of data centers), while the customer is responsible for 'security in the cloud' (e.g., configuring access controls, encrypting data)." }
+            ], activity: "Think of a service you use every day, like email (Gmail) or photo storage (iCloud Photos). How are you using cloud computing when you access these services?" },
+            { id: 3, title: "Cloud Service Models", description: "Learn the key distinctions between IaaS, PaaS, and SaaS.", topics: [
+                { title: "IaaS (Infrastructure as a Service)", content: "This is the most basic category of cloud computing services. With IaaS, you rent IT infrastructure—servers and virtual machines (VMs), storage, networks, operating systems—from a cloud provider on a pay-as-you-go basis. You manage the OS and applications. (Example: Amazon EC2, Microsoft Azure VMs)." },
+                { title: "PaaS (Platform as a Service)", content: "PaaS refers to cloud computing services that supply an on-demand environment for developing, testing, delivering, and managing software applications. You manage the application and data, while the provider manages the underlying infrastructure. (Example: Heroku, Google App Engine)." },
+                { title: "SaaS (Software as a Service)", content: "SaaS is a method for delivering software applications over the Internet, on demand and typically on a subscription basis. The cloud provider manages everything. You simply use the software. (Example: Salesforce, Google Workspace, Microsoft Office 365)." }
+            ], activity: "Imagine you want to start an online store. Would you choose IaaS, PaaS, or SaaS for your e-commerce platform? Explain your reasoning." },
+            { id: 4, title: "Cloud Deployment Models", description: "Understand where and how cloud services can be deployed.", topics: [
+                { title: "Public Cloud", content: "Public clouds are owned and operated by a third-party cloud service provider (e.g., AWS, Azure). They deliver their computing resources like servers and storage over the Internet. All hardware, software, and other supporting infrastructure is owned and managed by the cloud provider." },
+                { title: "Private Cloud", content: "A private cloud refers to cloud computing resources used exclusively by a single business or organization. A private cloud can be physically located on the company’s on-premises data center, or it can be hosted by a third-party service provider." },
+                { title: "Hybrid Cloud", content: "Hybrid clouds combine public and private clouds, bound together by technology that allows data and applications to be shared between them. This gives businesses greater flexibility, more deployment options, and helps optimize their existing infrastructure, security, and compliance." }
+            ], activity: "A hospital needs to store sensitive patient data but also wants to use a flexible web application for patient scheduling. What cloud deployment model would be a good fit for this scenario and why?" },
+            { id: 5, title: "Containers", description: "Explore a modern, lightweight alternative to traditional virtual machines.", topics: [
+                { title: "VMs vs. Containers", content: "A Virtual Machine virtualizes the hardware, so each VM has its own guest OS. A 'Container' virtualizes the operating system. Containers are an abstraction at the app layer that packages code and dependencies together. Multiple containers can run on the same machine and share the OS kernel with other containers, each running as isolated processes in user space." },
+                { title: "Docker", content: "Docker is the most popular platform for developing, shipping, and running applications in containers. It allows developers to package an application with all of its dependencies into a standardized unit for software development." },
+                { title: "Benefits of Containers", content: "Containers are much more lightweight and faster to start up than VMs. They provide consistent environments from development to production, which helps eliminate the 'it works on my machine' problem." }
+            ], activity: "If you need to run two applications, one that only works on Windows and another that only works on Linux, could you run them in separate containers on a single Linux host? Why or why not?" },
+            { id: 6, title: "Cloud Security & Best Practices", description: "Learn about the unique security challenges of the cloud.", topics: [
+                { title: "Identity and Access Management (IAM)", content: "IAM is a central part of cloud security. It is the framework of policies and tools for ensuring that the right users have the appropriate access to technology resources. It involves defining roles and assigning permissions based on the Principle of Least Privilege." },
+                { title: "Data Encryption", content: "Data should be encrypted both 'at rest' (while it is stored) and 'in transit' (while it is moving across a network). Cloud providers offer robust tools to manage encryption keys and automate this process." },
+                { title: "Monitoring and Auditing", content: "Cloud environments can be complex. Continuous monitoring and logging of all activities are crucial for detecting and responding to security incidents. Most providers have services that log every API call and system event for later auditing." }
+            ], activity: "Why is it often said that misconfiguration by the user is the biggest security risk in the public cloud, rather than a failure by the cloud provider?" },
+            { id: 7, title: "Knowledge Check Game", description: "Test your understanding of Cloud & Virtualization!", isQuiz: true }
+        ];
+        const quizQuestions = [
+            { question: "What is the name of the software that creates and runs virtual machines?", options: ["Operating System", "Hypervisor", "Container", "Kernel"], correctAnswer: 1, explanation: "The hypervisor is the foundational software that abstracts the physical hardware, allowing multiple guest operating systems (VMs) to run on it." },
+            { question: "Which cloud service model gives you the most control over the virtualized hardware and operating system?", options: ["SaaS (Software as a Service)", "PaaS (Platform as a Service)", "FaaS (Function as a Service)", "IaaS (Infrastructure as a Service)"], correctAnswer: 3, explanation: "With IaaS, you are responsible for managing the operating system, middleware, and applications, giving you the highest level of control over the infrastructure stack." },
+            { question: "Google Docs, where the user only interacts with the software and manages nothing underneath, is an example of:", options: ["IaaS", "PaaS", "SaaS", "A private cloud"], correctAnswer: 2, explanation: "SaaS provides a complete software product that is managed by the provider. The end user simply accesses and uses it, typically through a web browser." },
+            { question: "Which cloud deployment model is owned and operated by a third-party provider and accessed over the internet?", options: ["Private Cloud", "Public Cloud", "Hybrid Cloud", "Community Cloud"], correctAnswer: 1, explanation: "Public clouds, like AWS and Microsoft Azure, offer their services to any customer over the public internet." },
+            { title: "Containers", description: "Explore a modern, lightweight alternative to traditional virtual machines.", topics: [
+                { title: "VMs vs. Containers", content: "A Virtual Machine virtualizes the hardware, so each VM has its own guest OS. A 'Container' virtualizes the operating system. Containers are an abstraction at the app layer that packages code and dependencies together. Multiple containers can run on the same machine and share the OS kernel with other containers, each running as isolated processes in user space." },
+                { title: "Docker", content: "Docker is the most popular platform for developing, shipping, and running applications in containers. It allows developers to package an application with all of its dependencies into a standardized unit for software development." },
+                { title: "Benefits of Containers", content: "Containers are much more lightweight and faster to start up than VMs. They provide consistent environments from development to production, which helps eliminate the 'it works on my machine' problem." }
+            ], activity: "If you need to run two applications, one that only works on Windows and another that only works on Linux, could you run them in separate containers on a single Linux host? Why or why not?" },
+            { question: "In the cloud's Shared Responsibility Model, who is responsible for securing the physical data centers?", options: ["The Customer", "The Cloud Provider", "Both equally", "A third-party auditor"], correctAnswer: 1, explanation: "The cloud provider is always responsible for the security 'of' the cloud, which includes the physical hardware and infrastructure." },
+            { question: "What is the key difference between a virtual machine and a container?", options: ["VMs are faster than containers", "Containers run their own full guest OS; VMs do not", "VMs virtualize the hardware; containers virtualize the OS", "Only VMs can be run in the cloud"], correctAnswer: 2, explanation: "This is the core difference. VMs are heavier because they include a full OS copy, while containers are lighter because they share the host OS kernel." },
+            { question: "Granting a user only the permissions they absolutely need to do their job is known as:", options: ["Single Sign-On", "Multi-Factor Authentication", "The Shared Responsibility Model", "The Principle of Least Privilege"], correctAnswer: 3, explanation: "The Principle of Least Privilege is a fundamental security concept that limits the potential damage from a compromised account or an insider threat." }
+        ];
+
+        // --- Core JS (No Changes) ---
+        const unitList = document.getElementById('unit-list');
+        const unitContentContainer = document.getElementById('unit-content');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+
+        let currentUnitIndex = 0;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        
+        function navigateToUnit(index) {
+            currentUnitIndex = index;
+            const unit = courseData[index];
+            unitContentContainer.style.opacity = '0';
+            setTimeout(() => {
+                if (unit.isQuiz) {
+                    renderQuizIntro();
+                } else {
+                    renderStandardUnit(unit);
+                }
+                unitContentContainer.style.opacity = '1';
+                updateUnitListActiveState();
+                updateProgress();
+                updateNavigationButtons();
+                window.scrollTo(0, 0);
+            }, 200);
+        }
+        
+        function renderUnitList() {
+            unitList.innerHTML = '';
+            courseData.forEach((unit, index) => {
+                const listItem = document.createElement('li');
+                listItem.className = 'unit-item';
+                listItem.textContent = `Unit ${unit.id}: ${unit.title}`;
+                listItem.setAttribute('role', 'button');
+                listItem.setAttribute('tabindex', '0');
+                listItem.addEventListener('click', () => navigateToUnit(index));
+                listItem.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') navigateToUnit(index);
+                });
+                unitList.appendChild(listItem);
+            });
+        }
+
+        function renderStandardUnit(unit) {
+            let contentHTML = `<h2>Unit ${unit.id}: ${unit.title}</h2><p><strong>Objective:</strong> ${unit.description}</p>`;
+            unit.topics.forEach(topic => {
+                contentHTML += `<div class="topic"><h3>${topic.title}</h3><p>${topic.content}</p>${topic.code ? `<pre class="code-block"><code>${topic.code}</code></pre>` : ''}</div>`;
+            });
+            contentHTML += `<div class="activity"><h4>Practical Activity</h4><p>${unit.activity}</p></div>`;
+            unitContentContainer.innerHTML = contentHTML;
+        }
+
+        function updateUnitListActiveState() {
+            document.querySelectorAll('.unit-item').forEach((item, index) => {
+                item.classList.toggle('active', index === currentUnitIndex);
+            });
+        }
+
+        function updateProgress() {
+            const progress = ((currentUnitIndex) / (courseData.length -1)) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressBar.setAttribute('aria-valuenow', progress);
+            progressText.textContent = `${Math.round(progress)}% Complete`;
+        }
+
+        function updateNavigationButtons() {
+            prevBtn.disabled = currentUnitIndex === 0;
+            if (currentUnitIndex === courseData.length - 1) {
+                nextBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'block';
+                nextBtn.textContent = (currentUnitIndex === courseData.length - 2) ? 'Finish & Start Quiz' : 'Next';
+            }
+        }
+
+        function renderQuizIntro() {
+            unitContentContainer.innerHTML = `<div class="quiz-container"><div class="quiz-header"><h2>Unit 7: Knowledge Check Game</h2><p>Ready to test your understanding of the course material? Good luck!</p><button class="quiz-btn" id="start-quiz-btn">Start Quiz</button></div></div>`;
+            document.getElementById('start-quiz-btn').addEventListener('click', startQuiz);
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const question = quizQuestions[currentQuestionIndex];
+            const optionsHTML = question.options.map((option, index) => `<div class="option" data-index="${index}" role="button" tabindex="0">${option}</div>`).join('');
+            unitContentContainer.innerHTML = `<div class="quiz-container"><div class="quiz-header"><h2>IT 104 Knowledge Check</h2></div><div class="quiz-stats"><div>Question: ${currentQuestionIndex + 1} / ${quizQuestions.length}</div><div>Score: ${score}</div></div><div class="question-container"><div class="question-text">${question.question}</div><div class="options-container">${optionsHTML}</div><div class="feedback" id="feedback"></div></div><div class="quiz-controls"><button class="quiz-btn" id="submit-answer" disabled>Submit Answer</button><button class="quiz-btn" id="next-question" style="display: none;">Next Question</button></div></div>`;
+            addQuizEventListeners();
+        }
+        
+        function addQuizEventListeners() {
+            const options = document.querySelectorAll('.option');
+            const submitBtn = document.getElementById('submit-answer');
+            options.forEach(option => {
+                option.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('answered')) return;
+                    options.forEach(opt => opt.classList.remove('selected'));
+                    e.target.classList.add('selected');
+                    submitBtn.disabled = false;
+                });
+            });
+            submitBtn.addEventListener('click', submitAnswer);
+            document.getElementById('next-question').addEventListener('click', () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizQuestions.length) {
+                    renderQuizQuestion();
+                } else {
+                    showQuizResults();
+                }
+            });
+        }
+        
+        function submitAnswer() {
+            const options = document.querySelectorAll('.option');
+            const selectedOption = document.querySelector('.option.selected');
+            if (!selectedOption) return;
+            const selectedIndex = parseInt(selectedOption.dataset.index);
+            const question = quizQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correctAnswer;
+            options.forEach(opt => opt.classList.add('answered'));
+            userAnswers.push({ question: question.question, userAnswer: selectedIndex, correctAnswer: question.correctAnswer, explanation: question.explanation, isCorrect: isCorrect });
+            selectedOption.classList.remove('selected');
+            if (isCorrect) {
+                score++;
+                selectedOption.classList.add('correct');
+            } else {
+                selectedOption.classList.add('incorrect');
+                options.forEach((opt) => {
+                    if (parseInt(opt.dataset.index) === question.correctAnswer) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = question.explanation;
+            feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            document.getElementById('submit-answer').style.display = 'none';
+            document.getElementById('next-question').style.display = 'block';
+        }
+
+        function showQuizResults() {
+            const percentage = Math.round((score / quizQuestions.length) * 100);
+            // Expose score and quizQuestions to window for module-completion.js
+            window.score = score;
+            window.quizQuestions = quizQuestions;
+            let performanceText = "";
+            if (percentage >= 90) performanceText = "Outstanding! You've mastered the IT 104 concepts!";
+            else if (percentage >= 70) performanceText = "Great job! You have a solid understanding of the material.";
+            else if (percentage >= 50) performanceText = "Good effort! Review the material to strengthen your knowledge.";
+            else performanceText = "Keep studying! Review the course material and try again.";
+            const reviewHTML = userAnswers.map((answer, index) => {
+                const userAnswerText = quizQuestions[index].options[answer.userAnswer];
+                const correctAnswerText = quizQuestions[index].options[answer.correctAnswer];
+                return `<div class="review-item"><div class="review-question">${index + 1}. ${answer.question}</div><div class="review-answer ${answer.isCorrect ? 'review-correct' : 'review-incorrect'}">Your answer: ${userAnswerText} ${answer.isCorrect ? '✓' : '✗'}</div>${!answer.isCorrect ? `<div class="review-answer review-correct">Correct answer: ${correctAnswerText}</div>` : ''}<div class="review-explanation">${answer.explanation}</div></div>`;
+            }).join('');
+            unitContentContainer.innerHTML = `<div class="results-container"><h2>Quiz Complete!</h2><div class="score-display">Your Score: ${score} / ${quizQuestions.length} (${percentage}%)</div><div class="performance-feedback">${performanceText}</div><button class="quiz-btn" id="restart-quiz">Restart Quiz</button><div class="review-section"><details><summary>Review Your Answers</summary><div class="review-content">${reviewHTML}</div></details></div></div>`;
+            document.getElementById('restart-quiz').addEventListener('click', startQuiz);
+        }
+        
+        prevBtn.addEventListener('click', () => {
+            if (currentUnitIndex > 0) navigateToUnit(currentUnitIndex - 1);
+        });
+        nextBtn.addEventListener('click', () => {
+            if (currentUnitIndex < courseData.length - 1) navigateToUnit(currentUnitIndex + 1);
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            renderUnitList();
+            navigateToUnit(0);
+        });
+    </script>
+<<<<<<< HEAD
+
+=======
+>>>>>>> 13c49af4bf14daf16b9d0da4e82a4ee30fd7e298
+</body>
+</html>

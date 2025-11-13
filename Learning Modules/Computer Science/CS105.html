@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Science 105 Learning Module</title>
+    <script src="/module-completion.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #d35400; /* Secondary Color */
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --light-gray: #f5f5f5;
+            --medium-gray: #e0e0e0;
+            --dark-gray: #333;
+            --border-radius: 8px;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: white;
+            color: var(--dark-gray);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid var(--medium-gray);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        .module-structure {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .sidebar {
+            flex: 1;
+            min-width: 250px;
+            background-color: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .content-area {
+            flex: 3;
+            min-width: 300px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .unit-list {
+            list-style-type: none;
+        }
+
+        .unit-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            border-left: 4px solid transparent;
+        }
+
+        .unit-item:hover {
+            background-color: var(--medium-gray);
+            transform: translateX(5px);
+        }
+
+        .unit-item.active {
+            background-color: white;
+            border-left: 4px solid var(--secondary-color);
+            font-weight: bold;
+            color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .unit-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        h3 {
+            color: var(--secondary-color);
+            margin: 25px 0 10px;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        .topic {
+            margin-bottom: 25px;
+        }
+
+        .code-block {
+            background-color: #f8f8f8;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            border-radius: 0 5px 5px 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .activity {
+            background-color: #fbeee6; /* Lightened secondary */
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 25px 0;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .activity h4 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #ba4a00; /* Darkened secondary */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        button:disabled {
+            background-color: var(--medium-gray);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: var(--medium-gray);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), #f5b041); /* New gradient */
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: right;
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+            margin-top: 5px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            border-top: 1px solid var(--medium-gray);
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+        }
+
+        /* --- Quiz Game Styles (no changes) --- */
+        .quiz-container { text-align: center; padding: 20px; }
+        .quiz-header { margin-bottom: 30px; }
+        .quiz-stats { display: flex; justify-content: space-around; margin-bottom: 20px; font-weight: bold; }
+        .question-container { background-color: var(--light-gray); padding: 25px; border-radius: var(--border-radius); margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .question-text { font-size: 1.2rem; margin-bottom: 20px; }
+        .options-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .option { padding: 15px; background-color: white; border: 2px solid var(--medium-gray); border-radius: 5px; cursor: pointer; transition: all 0.2s ease; text-align: left; }
+        .option.answered { cursor: not-allowed; }
+        .option:not(.answered):hover { border-color: var(--secondary-color); background-color: #f0f8ff; }
+        .option.selected { background-color: var(--secondary-color) !important; color: white !important; border-color: var(--secondary-color) !important; }
+        .option.correct { background-color: #d4edda !important; border-color: var(--success-color) !important; color: var(--dark-gray) !important; }
+        .option.incorrect { background-color: #f8d7da !important; border-color: var(--accent-color) !important; color: var(--dark-gray) !important; }
+        .feedback { padding: 15px; border-radius: 5px; margin-bottom: 20px; font-weight: bold; display: none; text-align: left; }
+        .feedback.correct { background-color: #d4edda; color: #155724; display: block; }
+        .feedback.incorrect { background-color: #f8d7da; color: #721c24; display: block; }
+        .quiz-controls { display: flex; justify-content: center; gap: 15px; }
+        .quiz-btn { padding: 12px 25px; font-size: 1rem; }
+        #start-quiz-btn { background-color: var(--success-color); }
+        #start-quiz-btn:hover { background-color: #27ae60; }
+        .results-container { text-align: center; padding: 30px; }
+        .score-display { font-size: 2rem; font-weight: bold; margin: 20px 0; color: var(--primary-color); }
+        .performance-feedback { margin-bottom: 30px; font-size: 1.2rem; }
+        .review-section { text-align: left; margin-top: 30px; }
+        .review-item { margin-bottom: 20px; padding: 15px; border-radius: 5px; background-color: var(--light-gray); }
+        .review-question { font-weight: bold; margin-bottom: 10px; }
+        .review-answer { margin-bottom: 5px; }
+        .review-explanation { font-size: 0.9em; color: #555; margin-top: 8px; border-left: 3px solid var(--medium-gray); padding-left: 10px; }
+        .review-correct { color: var(--success-color); }
+        .review-incorrect { color: var(--accent-color); }
+        details > summary { cursor: pointer; color: var(--secondary-color); font-weight: bold; }
+        @media (max-width: 768px) {
+            .module-structure { flex-direction: column; }
+            .sidebar { order: 2; }
+            .content-area { order: 1; }
+            .options-container { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header role="banner">
+            <h1>Computer Science 105</h1>
+            <p class="subtitle">Introduction to Software Engineering</p>
+        </header>
+
+        <main>
+            <div class="progress-container">
+                <div class="progress-bar" aria-label="Course Progress">
+                    <div class="progress" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="progress-text" id="progress-text" aria-live="polite">0% Complete</div>
+            </div>
+
+            <div class="module-structure">
+                <aside class="sidebar" role="navigation">
+                    <h3>Course Units</h3>
+                    <ul class="unit-list" id="unit-list">
+                        <!-- Unit list will be populated by JavaScript -->
+                    </ul>
+                <a href="/courses" style="text-decoration: none;"><button class="home-button" style="width: 100%; margin-top: 20px;">Back to Courses</button></a>
+                </aside>
+
+                <section class="content-area" aria-live="polite">
+                    <div id="unit-content" class="unit-content">
+                        <!-- Unit content will be populated by JavaScript -->
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button id="prev-btn" disabled>Previous</button>
+                        <button id="next-btn">Next</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer role="contentinfo">
+            <p>Computer Science 105 Learning Module &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- CS105 DATA ---
+        const courseData = [
+            { id: 1, title: "The Software Lifecycle", description: "Learn about structured processes for building high-quality software.", topics: [
+                { title: "What is Software Engineering?", content: "Software Engineering is the application of engineering principles to the design, development, testing, and maintenance of software. It's about moving from ad-hoc programming to a systematic, disciplined approach." },
+                { title: "The Software Development Life Cycle (SDLC)", content: "The SDLC is a framework that defines the tasks performed at each step in the software development process. Common phases include Requirements, Design, Implementation (Coding), Testing, Deployment, and Maintenance." },
+                { title: "SDLC Models: Waterfall vs. Agile", content: "The 'Waterfall' model is a linear, sequential approach where each phase must be completed before the next begins. 'Agile' is an iterative approach where requirements and solutions evolve through collaboration in short cycles called 'sprints'. Agile is the dominant methodology in modern software development." }
+            ], activity: "Consider building a doghouse. Would you use a Waterfall or Agile approach? What about building a brand new social media app? Why?" },
+            { id: 2, title: "Requirements & Design", description: "Learn how to plan what a system should do and how it should be built.", topics: [
+                { title: "Requirements Engineering", content: "This is the process of defining, documenting, and maintaining the requirements for a software system. 'Functional' requirements define what the system must do (e.g., 'a user must be able to log in'). 'Non-functional' requirements define quality attributes (e.g., 'the login page must load in under 2 seconds')." },
+                { title: "Software Design Principles", content: "Good software design is crucial for creating maintainable and scalable systems. Key principles include 'Separation of Concerns' (dividing a program into distinct sections), 'High Cohesion' (grouping related functionality together), and 'Low Coupling' (ensuring modules are independent of each other)." }
+            ], activity: "For a simple to-do list app, write down one functional requirement and one non-functional requirement." },
+            { id: 3, title: "Version Control with Git", description: "Master the essential tool for tracking code changes and collaborating with others.", topics: [
+                { title: "Why Version Control?", content: "A Version Control System (VCS) tracks the history of changes to a set of files. It allows you to revert to previous versions, compare changes over time, and enables multiple developers to work on the same project without overwriting each other's work. Git is the most popular VCS today." },
+                { title: "Core Git Concepts", content: "A 'repository' (repo) is a project's folder. You 'commit' changes to save a snapshot of the project's state. 'Branches' allow you to develop features in isolation. You 'merge' branches to combine changes back into the main line of development." },
+                { title: "Basic Git Commands", content: "", code: "git add <file>      # Stage a file for the next commit\ngit commit -m \"Message\" # Commit staged files\ngit branch <name>     # Create a new branch\ngit checkout <name>   # Switch to a branch\ngit merge <branch>    # Merge a branch into the current one" }
+            ], activity: "Go to GitHub and explore a popular open-source project. Look at the 'commits' tab to see the history of changes made by different developers." },
+            { id: 4, title: "Software Testing", description: "Understand the critical role of testing in ensuring software quality.", topics: [
+                { title: "The Purpose of Testing", content: "Software testing is the process of evaluating a software application to find bugs and verify that it meets the specified requirements. It's a crucial part of the development process to ensure quality and reliability." },
+                { title: "Levels of Testing", content: "'Unit Tests' check individual components or functions in isolation. 'Integration Tests' check that different modules work together correctly. 'System Tests' check the complete, integrated system against its requirements. 'User Acceptance Tests' (UAT) are typically performed by the end-user to ensure the system meets their needs." }
+            ], activity: "For a calculator program, what would be a good unit test for the `add(a, b)` function? What would be an integration test?" },
+            { id: 5, title: "Professional Practices", description: "Learn about the habits and processes of professional software teams.", topics: [
+                { title: "Code Reviews", content: "A code review is a process where developers other than the original author examine a piece of code. This helps to find defects, improve code quality, and spread knowledge across the team." },
+                { title: "Technical Debt", content: "Technical debt is the implied cost of rework caused by choosing an easy, limited solution now instead of using a better approach that would take longer. While sometimes necessary, high technical debt makes software harder to maintain and update in the future." },
+                { title: "Continuous Integration (CI)", content: "CI is the practice of frequently merging all developers' working copies of code to a shared mainline. Each integration is verified by an automated build and automated tests. This helps to detect integration errors as quickly as possible." }
+            ], activity: "Why is it a bad idea for a developer to be the only person who ever looks at their own code?" },
+            { id: 6, title: "Working in Teams", description: "Explore methodologies that structure teamwork and communication.", topics: [
+                { title: "Agile and Scrum", content: "Scrum is a specific framework for implementing the Agile methodology. Work is done in 'sprints' (typically 2-4 weeks). Key roles include the 'Product Owner' (defines features), 'Scrum Master' (facilitates the process), and the 'Development Team' (builds the product)." },
+                { title: "Scrum Ceremonies", content: "Scrum uses several regular meetings to provide structure: 'Sprint Planning' (decide what to build), 'Daily Stand-up' (a quick daily sync), 'Sprint Review' (demo the work done), and 'Sprint Retrospective' (reflect on and improve the process)." }
+            ], activity: "The Daily Stand-up meeting often involves each person answering three questions: What did I do yesterday? What will I do today? What is blocking my progress? Why is this structure effective?" },
+            { id: 7, title: "Knowledge Check Game", description: "Test your understanding of software engineering principles!", isQuiz: true }
+        ];
+        const quizQuestions = [
+            { question: "Which SDLC model is iterative and works in short cycles called sprints?", options: ["Waterfall", "Agile", "Spiral", "V-Model"], correctAnswer: 1, explanation: "Agile methodologies are characterized by their iterative and incremental approach, with sprints being a core component of frameworks like Scrum." },
+            { question: "'The system must support 100 concurrent users.' This is an example of what kind of requirement?", options: ["Functional", "Non-Functional", "Business", "User"], correctAnswer: 1, explanation: "This is a non-functional requirement as it describes a quality attribute (performance) of the system, not a specific action it must perform." },
+            { question: "What is the primary purpose of the `git commit` command?", options: ["To upload changes to a remote server", "To create a new branch", "To save a snapshot of staged changes to the project's history", "To discard recent changes"], correctAnswer: 2, explanation: "A `git commit` creates a new, permanent snapshot of the files you have staged in your local repository." },
+            { question: "Which level of testing focuses on individual functions or components in isolation?", options: ["Integration Testing", "System Testing", "Unit Testing", "Acceptance Testing"], correctAnswer: 2, explanation: "Unit tests are the most granular level of testing, designed to validate that individual 'units' of source code are working as expected." },
+            { question: "The implied cost of rework caused by choosing an easy solution now instead of a better long-term approach is known as:", options: ["Bug Debt", "Code Review", "Refactoring", "Technical Debt"], correctAnswer: 3, explanation: "Technical debt is a metaphor that describes the eventual consequences of poor or rushed software architecture and development choices." },
+            { question: "In the Scrum framework, who is responsible for defining features and prioritizing the work for the development team?", options: ["Scrum Master", "Project Manager", "Product Owner", "Lead Developer"], correctAnswer: 2, explanation: "The Product Owner represents the stakeholders and is responsible for managing the product backlog and ensuring the team is working on the most valuable features." },
+            { question: "Which of these is a primary benefit of using a Version Control System (VCS) like Git?", options: ["It automatically finds bugs in your code", "It allows for collaboration without overwriting work", "It makes your program run faster", "It hosts your website for free"], correctAnswer: 1, explanation: "VCS is fundamental for teamwork, allowing multiple people to work on the same codebase simultaneously by managing and merging their changes." },
+            { question: "The design principle that suggests modules should be as independent as possible is known as:", options: ["High Cohesion", "Low Coupling", "Abstraction", "Inheritance"], correctAnswer: 1, explanation: "Low coupling is a desirable trait in software design, as it means that changes in one module will have minimal impact on other modules." }
+        ];
+
+        // --- Core JS (No Changes) ---
+        const unitList = document.getElementById('unit-list');
+        const unitContentContainer = document.getElementById('unit-content');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+
+        let currentUnitIndex = 0;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        
+        function navigateToUnit(index) {
+            currentUnitIndex = index;
+            const unit = courseData[index];
+            unitContentContainer.style.opacity = '0';
+            setTimeout(() => {
+                if (unit.isQuiz) {
+                    renderQuizIntro();
+                } else {
+                    renderStandardUnit(unit);
+                }
+                unitContentContainer.style.opacity = '1';
+                updateUnitListActiveState();
+                updateProgress();
+                updateNavigationButtons();
+                window.scrollTo(0, 0);
+            }, 200);
+        }
+        
+        function renderUnitList() {
+            unitList.innerHTML = '';
+            courseData.forEach((unit, index) => {
+                const listItem = document.createElement('li');
+                listItem.className = 'unit-item';
+                listItem.textContent = `Unit ${unit.id}: ${unit.title}`;
+                listItem.setAttribute('role', 'button');
+                listItem.setAttribute('tabindex', '0');
+                listItem.addEventListener('click', () => navigateToUnit(index));
+                listItem.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') navigateToUnit(index);
+                });
+                unitList.appendChild(listItem);
+            });
+        }
+
+        function renderStandardUnit(unit) {
+            let contentHTML = `<h2>Unit ${unit.id}: ${unit.title}</h2><p><strong>Objective:</strong> ${unit.description}</p>`;
+            unit.topics.forEach(topic => {
+                contentHTML += `<div class="topic"><h3>${topic.title}</h3><p>${topic.content}</p>${topic.code ? `<pre class="code-block"><code>${topic.code}</code></pre>` : ''}</div>`;
+            });
+            contentHTML += `<div class="activity"><h4>Practical Activity</h4><p>${unit.activity}</p></div>`;
+            unitContentContainer.innerHTML = contentHTML;
+        }
+
+        function updateUnitListActiveState() {
+            document.querySelectorAll('.unit-item').forEach((item, index) => {
+                item.classList.toggle('active', index === currentUnitIndex);
+            });
+        }
+
+        function updateProgress() {
+            const progress = ((currentUnitIndex) / (courseData.length -1)) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressBar.setAttribute('aria-valuenow', progress);
+            progressText.textContent = `${Math.round(progress)}% Complete`;
+        }
+
+        function updateNavigationButtons() {
+            prevBtn.disabled = currentUnitIndex === 0;
+            if (currentUnitIndex === courseData.length - 1) {
+                nextBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'block';
+                nextBtn.textContent = (currentUnitIndex === courseData.length - 2) ? 'Finish & Start Quiz' : 'Next';
+            }
+        }
+
+        function renderQuizIntro() {
+            unitContentContainer.innerHTML = `<div class="quiz-container"><div class="quiz-header"><h2>Unit 7: Knowledge Check Game</h2><p>Ready to test your understanding of the course material? Good luck!</p><button class="quiz-btn" id="start-quiz-btn">Start Quiz</button></div></div>`;
+            document.getElementById('start-quiz-btn').addEventListener('click', startQuiz);
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const question = quizQuestions[currentQuestionIndex];
+            const optionsHTML = question.options.map((option, index) => `<div class="option" data-index="${index}" role="button" tabindex="0">${option}</div>`).join('');
+            unitContentContainer.innerHTML = `<div class="quiz-container"><div class="quiz-header"><h2>CS105 Knowledge Check</h2></div><div class="quiz-stats"><div>Question: ${currentQuestionIndex + 1} / ${quizQuestions.length}</div><div>Score: ${score}</div></div><div class="question-container"><div class="question-text">${question.question}</div><div class="options-container">${optionsHTML}</div><div class="feedback" id="feedback"></div></div><div class="quiz-controls"><button class="quiz-btn" id="submit-answer" disabled>Submit Answer</button><button class="quiz-btn" id="next-question" style="display: none;">Next Question</button></div></div>`;
+            addQuizEventListeners();
+        }
+        
+        function addQuizEventListeners() {
+            const options = document.querySelectorAll('.option');
+            const submitBtn = document.getElementById('submit-answer');
+            options.forEach(option => {
+                option.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('answered')) return;
+                    options.forEach(opt => opt.classList.remove('selected'));
+                    e.target.classList.add('selected');
+                    submitBtn.disabled = false;
+                });
+            });
+            submitBtn.addEventListener('click', submitAnswer);
+            document.getElementById('next-question').addEventListener('click', () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizQuestions.length) {
+                    renderQuizQuestion();
+                } else {
+                    showQuizResults();
+                }
+            });
+        }
+        
+        function submitAnswer() {
+            const options = document.querySelectorAll('.option');
+            const selectedOption = document.querySelector('.option.selected');
+            if (!selectedOption) return;
+            const selectedIndex = parseInt(selectedOption.dataset.index);
+            const question = quizQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correctAnswer;
+            options.forEach(opt => opt.classList.add('answered'));
+            userAnswers.push({ question: question.question, userAnswer: selectedIndex, correctAnswer: question.correctAnswer, explanation: question.explanation, isCorrect: isCorrect });
+            selectedOption.classList.remove('selected');
+            if (isCorrect) {
+                score++;
+                selectedOption.classList.add('correct');
+            } else {
+                selectedOption.classList.add('incorrect');
+                options.forEach((opt) => {
+                    if (parseInt(opt.dataset.index) === question.correctAnswer) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = question.explanation;
+            feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            document.getElementById('submit-answer').style.display = 'none';
+            document.getElementById('next-question').style.display = 'block';
+        }
+
+        function showQuizResults() {
+            const percentage = Math.round((score / quizQuestions.length) * 100);
+            // Expose score and quizQuestions to window for module-completion.js
+            window.score = score;
+            window.quizQuestions = quizQuestions;
+            // Also expose a small summary object for fallbacks
+            window.quizResults = { score: score, total: quizQuestions.length };
+            let performanceText = "";
+            if (percentage >= 90) performanceText = "Outstanding! You've mastered the CS105 concepts!";
+            else if (percentage >= 70) performanceText = "Great job! You have a solid understanding of the material.";
+            else if (percentage >= 50) performanceText = "Good effort! Review the material to strengthen your knowledge.";
+            else performanceText = "Keep studying! Review the course material and try again.";
+            const reviewHTML = userAnswers.map((answer, index) => {
+                const userAnswerText = quizQuestions[index].options[answer.userAnswer];
+                const correctAnswerText = quizQuestions[index].options[answer.correctAnswer];
+                return `<div class="review-item"><div class="review-question">${index + 1}. ${answer.question}</div><div class="review-answer ${answer.isCorrect ? 'review-correct' : 'review-incorrect'}">Your answer: ${userAnswerText} ${answer.isCorrect ? '✓' : '✗'}</div>${!answer.isCorrect ? `<div class="review-answer review-correct">Correct answer: ${correctAnswerText}</div>` : ''}<div class="review-explanation">${answer.explanation}</div></div>`;
+            }).join('');
+<<<<<<< HEAD
+        unitContentContainer.innerHTML = `<div class="results-container"><h2>Quiz Complete!</h2><div class="score-display">Your Score: ${score} / ${quizQuestions.length} (${percentage}%)</div><div class="performance-feedback">${performanceText}</div><button class="quiz-btn" id="restart-quiz">Restart Quiz</button>
+            <button class="quiz-btn" id="complete-module-btn" style="background-color: #2ecc71; margin-left: 10px;">Complete Module & Claim 1000 Points</button><div class="review-section"><details><summary>Review Your Answers</summary><div class="review-content">${reviewHTML}</div></details></div></div>`;
+            document.getElementById('restart-quiz').addEventListener('click', startQuiz);
+            if (document.getElementById('complete-module-btn')) {
+                document.getElementById('complete-module-btn').addEventListener('click', completeModuleHandler);
+            }
+=======
+            unitContentContainer.innerHTML = `<div class="results-container"><h2>Quiz Complete!</h2><div class="score-display">Your Score: ${score} / ${quizQuestions.length} (${percentage}%)</div><div class="performance-feedback">${performanceText}</div><button class="quiz-btn" id="restart-quiz">Restart Quiz</button><div class="review-section"><details><summary>Review Your Answers</summary><div class="review-content">${reviewHTML}</div></details></div></div>`;
+            document.getElementById('restart-quiz').addEventListener('click', startQuiz);
+>>>>>>> 13c49af4bf14daf16b9d0da4e82a4ee30fd7e298
+        }
+        
+        prevBtn.addEventListener('click', () => {
+            if (currentUnitIndex > 0) navigateToUnit(currentUnitIndex - 1);
+        });
+        nextBtn.addEventListener('click', () => {
+            if (currentUnitIndex < courseData.length - 1) navigateToUnit(currentUnitIndex + 1);
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            renderUnitList();
+            navigateToUnit(0);
+        });
+    </script>
+<<<<<<< HEAD
+
+=======
+>>>>>>> 13c49af4bf14daf16b9d0da4e82a4ee30fd7e298
+</body>
+</html>

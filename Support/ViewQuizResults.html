@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viewing Quiz Results | KnowVa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #E8E9F3;
+            --text-dark: #001514;
+            --accent-color: #6B0504;
+            --surface-color: #FFFFFF;
+            --border-color: #D1D5DB;
+            --text-muted: #6c757d;
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            padding: 40px 20px 120px 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: color 0.2s ease;
+        }
+
+        .back-btn:hover {
+            color: var(--text-dark);
+        }
+
+        .help-article-card {
+            background-color: var(--surface-color);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            padding: 40px 50px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Step-by-step guide styles */
+        .steps-list {
+            list-style: none;
+            counter-reset: steps-counter;
+            padding: 0;
+            margin-bottom: 30px;
+        }
+
+        .step-item {
+            counter-increment: steps-counter;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .step-item::before {
+            content: counter(steps-counter);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            background-color: var(--text-dark);
+            color: var(--surface-color);
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .step-content h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .step-content p {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        
+        .step-content p strong {
+            color: var(--text-dark);
+        }
+
+        /* Troubleshooting Section */
+        .troubleshooting {
+            margin-top: 40px;
+            padding: 25px;
+            background-color: var(--bg-color);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .troubleshooting h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+        }
+        
+        .troubleshooting h2 i {
+            color: var(--accent-color);
+        }
+
+        /* --- Floating Bubble Navigation --- */
+        .bubble-nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+            padding: 15px 25px;
+            background: rgba(0, 21, 20, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: float-nav 6s ease-in-out infinite;
+        }
+
+        .bubble {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: float 5s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bubble:hover {
+            transform: translateY(-10px) scale(1.1);
+            background: var(--accent-color);
+            box-shadow: 0 15px 25px rgba(107, 5, 4, 0.2);
+        }
+
+        .bubble.active {
+            background: var(--accent-color);
+            transform: scale(1.1);
+            animation: none;
+        }
+
+        @keyframes float-nav { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        
+        .bubble:nth-child(2) { animation-delay: 0.5s; }
+        .bubble:nth-child(3) { animation-delay: 1s; }
+        .bubble:nth-child(4) { animation-delay: 1.5s; }
+        .bubble:nth-child(5) { animation-delay: 2s; }
+        .bubble:nth-child(6) { animation-delay: 2.5s; }
+        .bubble:nth-child(7) { animation-delay: 3s; }
+        .bubble:nth-child(8) { animation-delay: 3.5s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/contact" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Help Center
+        </a>
+
+        <div class="help-article-card">
+            <header class="header">
+                <h1>How to View Quiz Results</h1>
+                <p>Checking your performance is a key part of learning. Here’s how you can find and review your quiz scores.</p>
+            </header>
+
+            <ol class="steps-list">
+                <li class="step-item">
+                    <div class="step-content">
+                        <h3>Immediate Results Screen</h3>
+                        <p>After you submit the final answer in any <strong>Knowledge Check Game</strong>, you will be taken directly to a results screen. This page shows your score, percentage, and performance feedback.</p>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <div class="step-content">
+                        <h3>Review Your Answers</h3>
+                        <p>On the results screen, you can click the <strong>"Review Your Answers"</strong> dropdown. This will show you each question, your answer, the correct answer, and a detailed explanation for why it's correct.</p>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <div class="step-content">
+                        <h3>Find Past Scores on Your Dashboard</h3>
+                        <p>You can view a history of all your quiz scores by navigating to your main <strong>Dashboard</strong>. Look for a "Performance Metrics" or "Recent Activity" section to see your past performance.</p>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <div class="step-content">
+                        <h3>Check the Achievements Page</h3>
+                        <p>Your average quiz score and other performance stats are also tracked on the <strong>Achievements</strong> page. This is a great place to see your overall progress and any badges you've earned from your quiz performance.</p>
+                    </div>
+                </li>
+            </ol>
+
+            <div class="troubleshooting">
+                <h2><i class="fas fa-question-circle"></i> Common Questions</h2>
+                <p class="step-content"><strong>My score didn't save. What happened?</strong><br>This can sometimes happen with an unstable internet connection. Please ensure your connection is stable before starting a quiz. If the issue persists, try clearing your browser cache or contact support.</p>
+                <p class="step-content" style="margin-top: 15px;"><strong>Can I retake a quiz?</strong><br>Yes! We encourage you to retake quizzes to improve your score and master the material. Your highest score will always be the one that is kept for your records.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const style = document.createElement('style');
+            style.textContent = `
+                .bubble .ripple {
+                    position: absolute;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.6);
+                    transform: scale(0);
+                    animation: ripple-animation 0.6s linear;
+                    pointer-events: none;
+                }
+                @keyframes ripple-animation { to { transform: scale(2.5); opacity: 0; } }
+            `;
+            document.head.appendChild(style);
+
+            document.querySelectorAll('.bubble').forEach(bubble => {
+                bubble.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.classList.add('ripple');
+                    
+                    const existingRipple = this.querySelector('.ripple');
+                    if (existingRipple) existingRipple.remove();
+                    
+                    this.appendChild(ripple);
+                    setTimeout(() => { ripple.remove(); }, 600);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

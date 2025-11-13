@@ -1,0 +1,240 @@
+/* Reset some defaults */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Color Palette */
+:root {
+  --ghost-white: #F8F8FF;
+  --dark-purple: #271F30;
+  --engineering-orange: #D00000;
+  /* Root font sizing (can be overridden at runtime) */
+  --root-font-size: 16px;
+  --light-accent: #6c5ce7;
+  --light-accent-hover: #5a4bcf;
+  --success-green: #4CAF50;
+  --success-green-hover: #43a047;
+  --text-dark: #2d3436;
+  --border-light: #ccc;
+  --shadow: rgba(0, 0, 0, 0.1);
+}
+
+/* Background gradient using the color palette */
+body {
+  height: 100vh;
+  background: linear-gradient(to right, var(--ghost-white), #fbe4f9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 40px;
+}
+
+/* Use the root font-size variable so JS can control scaling by setting
+   document.documentElement.style.fontSize = '18px' etc. */
+html {
+  font-size: var(--root-font-size);
+}
+
+/* Logo */
+.logo {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: var(--dark-purple);
+  margin-bottom: 20px;
+}
+
+/* Navigation buttons */
+.nav-buttons {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.nav-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 20px;
+  background: var(--light-accent);
+  color: var(--ghost-white);
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 8px var(--shadow);
+  transition: 0.3s ease;
+}
+
+.nav-btn:hover {
+  background: var(--light-accent-hover);
+}
+
+.nav-btn.active {
+  background: var(--engineering-orange);
+}
+
+/* Form container */
+.form-container {
+  background: var(--ghost-white);
+  padding: 30px 40px;
+  border-radius: 25px;
+  box-shadow: 0px 10px 25px var(--shadow);
+  width: 90%;
+  max-width: 450px;
+  border: 1px solid var(--border-light);
+}
+
+.form-container h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: var(--dark-purple);
+}
+
+/* Form groups */
+.form-group {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: var(--dark-purple);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+select {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  outline: none;
+  font-size: 1rem;
+  background: white;
+  transition: border-color 0.3s ease;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+select:focus {
+  border-color: var(--light-accent);
+  box-shadow: 0 0 5px rgba(108, 92, 231, 0.3);
+}
+
+/* Submit button */
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 30px;
+  background-color: var(--engineering-orange);
+  color: var(--ghost-white);
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-top: 15px;
+  box-shadow: 0 0 15px rgba(208, 0, 0, 0.3);
+  transition: 0.3s ease;
+}
+
+.submit-btn:hover {
+  background-color: #b80000;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(208, 0, 0, 0.4);
+}
+
+/* Error messages */
+.error-message {
+  color: var(--engineering-orange);
+  text-align: center;
+  margin-top: 15px;
+  padding: 10px;
+  background: rgba(208, 0, 0, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(208, 0, 0, 0.2);
+}
+
+/* Success messages */
+.success-message {
+  color: var(--success-green);
+  text-align: center;
+  margin-top: 15px;
+  padding: 10px;
+  background: rgba(76, 175, 80, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(76, 175, 80, 0.2);
+}
+
+/* Form toggle */
+.form-toggle {
+  text-align: center;
+  margin-top: 20px;
+  color: var(--dark-purple);
+}
+
+.form-toggle a {
+  color: var(--light-accent);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.form-toggle a:hover {
+  text-decoration: underline;
+}
+
+/* Role selection */
+.role-selection {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.role-option {
+  padding: 12px;
+  border: 2px solid var(--border-light);
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.role-option:hover {
+  border-color: var(--light-accent);
+}
+
+.role-option.selected {
+  border-color: var(--engineering-orange);
+  background: rgba(208, 0, 0, 0.05);
+  color: var(--engineering-orange);
+  font-weight: bold;
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .form-container {
+    padding: 20px 25px;
+    margin: 0 15px;
+  }
+  
+  .logo {
+    font-size: 2rem;
+  }
+  
+  .nav-buttons {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .role-selection {
+    grid-template-columns: 1fr;
+  }
+}
+#help{
+  text-align: center;
+}

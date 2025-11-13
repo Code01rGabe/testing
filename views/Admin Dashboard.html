@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard | KnowVa</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+        --bg-color: #E8E9F3;
+        --text-dark: #001514;
+        --accent-color: #6B0504;
+        --surface-color: #FFFFFF;
+        --border-color: #D1D5DB;
+        --text-muted: #6c757d;
+        --success-color: #004d40;
+        --danger-color: var(--accent-color);
+        --warning-color: #D45D07;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-color);
+        color: var(--text-dark);
+        padding: 40px 20px 120px 20px;
+    }
+
+    .container {
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    .header h1 { font-size: 2.5rem; font-weight: 700; }
+    .header p { font-size: 1.1rem; color: var(--text-muted); }
+
+    /* Main Grid Layout */
+    .main-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 25px;
+    }
+
+    .card {
+        background: var(--surface-color);
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+        border: 1px solid var(--border-color);
+        grid-column: span 12; /* Default */
+    }
+    
+    .card.span-3 { grid-column: span 3; }
+    .card.span-6 { grid-column: span 6; }
+    .card.span-8 { grid-column: span 8; }
+    .card.span-4 { grid-column: span 4; }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Stat Cards */
+    .stat-card-header { display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-weight: 500; margin-bottom: 15px; }
+    .stat-card-value { font-size: 2.25rem; font-weight: 700; margin-bottom: 5px; }
+    .stat-card-trend { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+    .stat-card-trend.positive { color: var(--success-color); }
+    .stat-card-trend.negative { color: var(--danger-color); }
+
+    /* Chart Containers */
+    .chart-container { height: 300px; }
+    
+    /* Table Styles */
+    .table-container { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+    .data-table th { font-weight: 600; }
+    .data-table .status { padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+    .data-table .status.active { background-color: #dcfce7; color: #166534; }
+    .data-table .status.pending { background-color: #ffedd5; color: #9a3412; }
+    .data-table .actions button { background: none; border: none; cursor: pointer; font-size: 1.1rem; margin: 0 5px; color: var(--text-muted); transition: color 0.2s ease; }
+    .data-table .actions button:hover { color: var(--text-dark); }
+    .data-table .actions .delete-btn:hover { color: var(--danger-color); }
+    .table-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 15px; }
+    .pagination-info { font-size: 0.9rem; color: var(--text-muted); }
+    .pagination-controls button { background: var(--bg-color); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+    .pagination-controls button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Lists */
+    .data-list { list-style: none; }
+    .data-list-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+    .data-list-item:last-child { border-bottom: none; }
+    .item-details { display: flex; align-items: center; gap: 10px; }
+    .item-icon { font-size: 1.2rem; color: var(--warning-color); }
+    .item-title { font-weight: 500; }
+    .item-subtitle { font-size: 0.9rem; color: var(--text-muted); }
+    .btn-sm { background: var(--bg-color); border: 1px solid var(--border-color); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+
+    /* Form & Input Styles */
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-weight: 500; margin-bottom: 5px; }
+    .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; font-family: 'Inter', sans-serif; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 3px rgba(107, 5, 4, 0.15); }
+    .btn { background: var(--text-dark); color: var(--surface-color); padding: 12px 20px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease; }
+    .search-bar { width: 100%; max-width: 300px; }
+
+    /* Modal */
+    .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 21, 20, 0.7); backdrop-filter: blur(5px); }
+    .modal-content { background-color: var(--surface-color); margin: 10% auto; padding: 30px; border-radius: 16px; width: 90%; max-width: 500px; position: relative; animation: fadeIn 0.3s; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .close-btn { color: var(--text-muted); font-size: 1.5rem; font-weight: bold; cursor: pointer; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Bubble Navigation */
+    .bubble-nav { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 15px; z-index: 1000; padding: 15px 25px; background: rgba(0, 21, 20, 0.8); backdrop-filter: blur(10px); border-radius: 50px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); animation: float-nav 6s ease-in-out infinite; }
+    .bubble { width: 60px; height: 60px; border-radius: 50%; background: var(--text-dark); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; cursor: pointer; text-decoration: none; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); animation: float 5s ease-in-out infinite; }
+    .bubble:hover { transform: translateY(-10px) scale(1.1); background: var(--accent-color); box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3); }
+    .bubble.active { background: var(--accent-color); transform: scale(1.1); animation: none; }
+    @keyframes float-nav { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .bubble:nth-child(2) { animation-delay: 0.5s; } .bubble:nth-child(3) { animation-delay: 1s; } .bubble:nth-child(4) { animation-delay: 1.5s; } .bubble:nth-child(5) { animation-delay: 2s; }
+
+    /* Responsive Grid */
+    @media (max-width: 1200px) { .card.span-3, .card.span-4, .card.span-6, .card.span-8 { grid-column: span 6; } }
+    @media (max-width: 900px) { .card.span-3, .card.span-4, .card.span-6, .card.span-8 { grid-column: span 12; } }
+    @media (max-width: 768px) { .header { flex-direction: column; align-items: flex-start; gap: 10px; } .header h1 { font-size: 2rem; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Admin Dashboard</h1>
+        <p>Welcome back, Admin. Here's what's happening with KnowVa today.</p>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <div class="card span-3"><div class="stat-card-header"><span>Total Students</span><i class="fas fa-users"></i></div><div class="stat-card-value" id="totalStudents">0</div><div class="stat-card-trend positive"><i class="fas fa-arrow-up"></i> <span id="studentsTrend">0%</span></div></div>
+      <div class="card span-3"><div class="stat-card-header"><span>Active Courses</span><i class="fas fa-book-open"></i></div><div class="stat-card-value" id="activeCourses">0</div><div class="stat-card-trend positive"><i class="fas fa-arrow-up"></i> <span id="coursesTrend">0</span></div></div>
+      <div class="card span-3"><div class="stat-card-header"><span>Completions</span><i class="fas fa-graduation-cap"></i></div><div class="stat-card-value" id="completions">0</div><div class="stat-card-trend positive"><i class="fas fa-arrow-up"></i> <span id="completionsTrend">0%</span></div></div>
+      <div class="card span-3"><div class="stat-card-header"><span>Pending Issues</span><i class="fas fa-exclamation-circle"></i></div><div class="stat-card-value" id="pendingIssues">0</div><div class="stat-card-trend negative"><i class="fas fa-arrow-up"></i> <span id="issuesTrend">0</span></div></div>
+
+      <div class="card span-8">
+        <div class="card-title">
+            <span>User Management</span>
+            <div>
+                <input type="text" id="userSearch" class="search-bar form-group" placeholder="Search users...">
+                <button class="btn" id="addUserBtn" style="margin-left: 10px;">Add User</button>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="userTableBody"></tbody>
+            </table>
+        </div>
+        <div class="table-footer">
+            <span class="pagination-info" id="paginationInfo"></span>
+            <div class="pagination-controls">
+                <button id="prevPageBtn">Previous</button>
+                <button id="nextPageBtn">Next</button>
+            </div>
+        </div>
+      </div>
+
+      <div class="card span-4">
+        <h2 class="card-title">Pending Approvals</h2>
+        <ul class="data-list" id="approvalsList"></ul>
+      </div>
+
+      <div class="card span-6">
+        <h2 class="card-title">User Growth (Last 6 Months)</h2>
+        <div class="chart-container"><canvas id="lineChart"></canvas></div>
+      </div>
+
+      <div class="card span-6">
+        <h2 class="card-title">Course Completions by Category</h2>
+        <div class="chart-container"><canvas id="barChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+    <nav class="bubble-nav">
+        <a href="/home" class="bubble" title="Home"><i class="fas fa-home"></i></a>
+        <a href="/courses" class="bubble" title="Courses"><i class="fas fa-book"></i></a>
+        <a href="/profile" class="bubble" title="Profile"><i class="fas fa-user"></i></a>
+        <a href="/achievements" class="bubble" title="Achievements"><i class="fas fa-trophy"></i></a>
+        <a href="/social" class="bubble" title="Social"><i class="fas fa-users"></i></a>
+        <a href="/contact" class="bubble" title="Contact"><i class="fas fa-envelope"></i></a>
+        <a href="/settings" class="bubble" title="Settings"><i class="fas fa-gear"></i></a>
+    </nav>
+
+  <div id="addUserModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header"><h2 class="card-title">Add New User</h2><span class="close-btn">&times;</span></div>
+      <form>
+        <div class="form-group"><label for="name">Full Name</label><input type="text" id="name" required></div>
+        <div class="form-group"><label for="email">Email</label><input type="email" id="email" required></div>
+        <div class="form-group"><label for="role">Role</label><select id="role"><option>Student</option><option>Teacher</option></select></div>
+        <button type="submit" class="btn">Create User</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const theme = { textDark: '#001514', accent: '#6B0504', success: '#004d40', warning: '#D45D07', border: 'rgba(0, 21, 20, 0.1)' };
+        Chart.defaults.font.family = 'Inter, sans-serif';
+        Chart.defaults.color = theme.textDark;
+
+        // --- MOCK DATA ---
+        const mockData = {
+            stats: {
+                totalStudents: { value: 1254, trend: 5.2 },
+                activeCourses: { value: 86, trend: 2 },
+                completions: { value: 842, trend: 12.1 },
+                pendingIssues: { value: 3, trend: 1 }
+            },
+            users: Array.from({ length: 28 }, (_, i) => ({
+                id: i + 1,
+                name: `User Name ${i + 1}`,
+                email: `user${i+1}@example.com`,
+                role: i % 5 === 0 ? 'Teacher' : 'Student',
+                status: i % 10 === 0 ? 'Pending' : 'Active'
+            })),
+            approvals: [
+                { type: 'New Course', name: 'Advanced Physics', by: 'Dr. Evelyn Reed' },
+                { type: 'New Teacher', name: 'Samuel Green', by: 'Awaiting Credentials' },
+                { type: 'New Student', name: 'Olivia Chen', by: 'Manual Verification' }
+            ],
+            charts: {
+                userGrowth: [65, 59, 80, 81, 56, 105],
+                courseCompletions: {
+                    labels: ['Math', 'Science', 'History', 'Art', 'Tech'],
+                    data: [120, 95, 75, 50, 110]
+                }
+            }
+        };
+
+        // --- RENDER FUNCTIONS ---
+        function renderStats() {
+            document.getElementById('totalStudents').textContent = mockData.stats.totalStudents.value.toLocaleString();
+            document.getElementById('studentsTrend').textContent = `${mockData.stats.totalStudents.trend}%`;
+            document.getElementById('activeCourses').textContent = mockData.stats.activeCourses.value;
+            document.getElementById('coursesTrend').textContent = `+${mockData.stats.activeCourses.trend}`;
+            document.getElementById('completions').textContent = mockData.stats.completions.value.toLocaleString();
+            document.getElementById('completionsTrend').textContent = `${mockData.stats.completions.trend}%`;
+            document.getElementById('pendingIssues').textContent = mockData.stats.pendingIssues.value;
+            document.getElementById('issuesTrend').textContent = `+${mockData.stats.pendingIssues.trend}`;
+        }
+
+        let currentPage = 1;
+        const rowsPerPage = 5;
+        let filteredUsers = [...mockData.users];
+
+        function renderUserTable() {
+            const tableBody = document.getElementById('userTableBody');
+            tableBody.innerHTML = '';
+            const start = (currentPage - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+            const paginatedUsers = filteredUsers.slice(start, end);
+
+            paginatedUsers.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.role}</td>
+                    <td><span class="status ${user.status.toLowerCase()}">${user.status}</span></td>
+                    <td class="actions">
+                        <button title="Edit"><i class="fas fa-pencil-alt"></i></button>
+                        <button title="Delete" class="delete-btn"><i class="fas fa-trash-alt"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            document.getElementById('paginationInfo').textContent = `Showing ${start + 1}-${Math.min(end, filteredUsers.length)} of ${filteredUsers.length}`;
+            document.getElementById('prevPageBtn').disabled = currentPage === 1;
+            document.getElementById('nextPageBtn').disabled = end >= filteredUsers.length;
+        }
+
+        function renderApprovals() {
+            const list = document.getElementById('approvalsList');
+            list.innerHTML = '';
+            mockData.approvals.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'data-list-item';
+                li.innerHTML = `
+                    <div class="item-details">
+                        <i class="fas fa-exclamation-circle item-icon"></i>
+                        <div>
+                            <div class="item-title">${item.type}: ${item.name}</div>
+                            <div class="item-subtitle">By: ${item.by}</div>
+                        </div>
+                    </div>
+                    <button class="btn-sm">Review</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function renderCharts() {
+            new Chart(document.getElementById('lineChart').getContext('2d'), {
+                type: 'line',
+                data: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], datasets: [{ label: 'New Users', data: mockData.charts.userGrowth, borderColor: theme.textDark, backgroundColor: 'rgba(0, 21, 20, 0.1)', borderWidth: 3, fill: true, tension: 0.4 }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: theme.border } }, x: { grid: { display: false } } } }
+            });
+
+            new Chart(document.getElementById('barChart').getContext('2d'), {
+                type: 'bar',
+                data: { labels: mockData.charts.courseCompletions.labels, datasets: [{ label: 'Completions', data: mockData.charts.courseCompletions.data, backgroundColor: [theme.textDark, theme.success, theme.warning, theme.accent, '#3b82f6'], borderWidth: 0, borderRadius: 5 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: theme.border } }, x: { grid: { display: false } } } }
+            });
+        }
+
+        // --- EVENT LISTENERS ---
+        document.getElementById('prevPageBtn').addEventListener('click', () => {
+            if (currentPage > 1) { currentPage--; renderUserTable(); }
+        });
+        document.getElementById('nextPageBtn').addEventListener('click', () => {
+            if ((currentPage * rowsPerPage) < filteredUsers.length) { currentPage++; renderUserTable(); }
+        });
+
+        document.getElementById('userSearch').addEventListener('keyup', function() {
+            const filter = this.value.toLowerCase();
+            filteredUsers = mockData.users.filter(user => user.name.toLowerCase().includes(filter) || user.email.toLowerCase().includes(filter));
+            currentPage = 1;
+            renderUserTable();
+        });
+
+        const addUserModal = document.getElementById('addUserModal');
+        document.getElementById('addUserBtn').onclick = () => addUserModal.style.display = 'block';
+        addUserModal.querySelector('.close-btn').onclick = () => addUserModal.style.display = 'none';
+        window.onclick = (event) => { if (event.target == addUserModal) addUserModal.style.display = 'none'; };
+
+        // --- INITIAL LOAD ---
+        renderStats();
+        renderUserTable();
+        renderApprovals();
+                renderCharts();
+        });
+    </script>
+        <script src="/Global.js"></script>
+</body>
+</html>

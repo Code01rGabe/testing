@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Info | KnowVa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #E8E9F3;
+            --text-dark: #001514;
+            --accent-color: #6B0504;
+            --surface-color: #FFFFFF;
+            --border-color: #D1D5DB;
+            --text-muted: #6c757d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-dark);
+            padding: 40px 20px 120px 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .user-info-card {
+            background: var(--surface-color);
+            border-radius: 16px;
+            padding: 30px 40px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-item, label {
+            font-size: 1rem;
+            margin: 20px 0 8px 0;
+            display: block;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        #username {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(107, 5, 4, 0.15);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .save-btn {
+            background: var(--text-dark);
+            color: var(--surface-color);
+            margin-top: 15px;
+        }
+
+        .logout-btn {
+            background: var(--accent-color);
+            color: var(--surface-color);
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        .list-container {
+            margin-top: 30px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .list-container h3 {
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .list-container ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .list-container li {
+            background: var(--bg-color);
+            padding: 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+        }
+        
+        .remove-btn {
+            background: var(--accent-color);
+            color: var(--surface-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        /* Bubble Navigation - EXACT Animation & Transforms Restored */
+        .bubble-nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+            padding: 15px 25px;
+            background: rgba(0, 21, 20, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            /* Restored floating animation for the whole nav */
+            animation: float-nav 6s ease-in-out infinite;
+        }
+
+        .bubble {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            /* Restored individual bubble floating animation */
+            animation: float 5s ease-in-out infinite;
+        }
+
+        /* Restored specific hover transform */
+        .bubble:hover {
+            transform: translateY(-10px) scale(1.1);
+            background: var(--accent-color);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Restored specific active transform */
+        .bubble.active {
+            background: var(--accent-color);
+            transform: scale(1.1);
+            animation: none; /* Stop floating when active */
+        }
+        
+        /* Restored Keyframe Animations */
+        @keyframes float-nav {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-5px); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Restored Animation Delays */
+        .bubble:nth-child(2) { animation-delay: 0.5s; }
+        .bubble:nth-child(3) { animation-delay: 1s; }
+        .bubble:nth-child(4) { animation-delay: 1.5s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Account Information</h1>
+        <div class="user-info-card">
+            <p class="info-item">Username: <span id="username"></span></p>
+            <label for="emailInput">Email Address</label>
+            <input type="email" id="emailInput">
+            <label for="passwordInput">New Password</label>
+            <input type="password" id="passwordInput" placeholder="Enter new password to change">
+            <button class="btn save-btn" onclick="saveChanges()">Save Changes</button>
+            <div class="list-container">
+                <h3>Active Devices</h3>
+                <ul id="deviceList"></ul>
+            </div>
+            <div class="list-container">
+                <h3>Accounts on This Device</h3>
+                <ul id="accountList"></ul>
+            </div>
+            <button class="btn logout-btn" onclick="logout()">Logout From This Device</button>
+        </div>
+    </div>
+    
+        <nav class="bubble-nav">
+            <a href="/home" class="bubble" title="Home"><i class="fas fa-home"></i></a>
+            <a href="/courses" class="bubble" title="Courses"><i class="fas fa-book"></i></a>
+            <a href="/profile" class="bubble" title="Profile"><i class="fas fa-user"></i></a>
+            <a href="/achievements" class="bubble" title="Achievements"><i class="fas fa-trophy"></i></a>
+            <a href="/social" class="bubble" title="Social"><i class="fas fa-users"></i></a>
+            <a href="/contact" class="bubble" title="Contact"><i class="fas fa-envelope"></i></a>
+            <a href="/settings" class="bubble" title="Settings"><i class="fas fa-gear"></i></a>
+        </nav>
+
+    <script>
+      const mockCurrentUser = { loggedIn: true, username: 'JaneDoe', email: 'jane@example.com', password: 'password123', devices: ['device-123', 'device-456'] };
+      const mockAllUsers = [ mockCurrentUser, { username: 'JohnSmith', email: 'john@example.com', password: 'password456', devices: ['device-123'] } ];
+      const mockDeviceId = 'device-123';
+
+      const currentUser = JSON.parse(localStorage.getItem("user")) || mockCurrentUser;
+      const allUsers = JSON.parse(localStorage.getItem("users")) || mockAllUsers;
+      const deviceId = localStorage.getItem("deviceId") || mockDeviceId;
+
+      if (!currentUser || !currentUser.loggedIn) {
+        console.log("Redirecting to login page...");
+      }
+
+      document.getElementById("username").textContent = currentUser.username;
+      document.getElementById("emailInput").value = currentUser.email;
+
+      const deviceList = document.getElementById("deviceList");
+      const matchedUser = allUsers.find(u => u.email === currentUser.email);
+
+      if (matchedUser && matchedUser.devices) {
+        matchedUser.devices.forEach(id => {
+          const li = document.createElement("li");
+          li.textContent = id + (id === deviceId ? " (This device)" : "");
+          if (id !== deviceId) {
+            const btn = document.createElement("button");
+            btn.textContent = "Remove";
+            btn.className = "btn remove-btn";
+            btn.onclick = () => {
+              matchedUser.devices = matchedUser.devices.filter(d => d !== id);
+              localStorage.setItem("users", JSON.stringify(allUsers));
+              location.reload();
+            };
+            li.appendChild(btn);
+          }
+          deviceList.appendChild(li);
+        });
+      }
+
+      const accountList = document.getElementById("accountList");
+      allUsers.forEach(user => {
+        if (user.devices && user.devices.includes(deviceId)) {
+          const li = document.createElement("li");
+          li.textContent = `${user.username} (${user.email})`;
+          accountList.appendChild(li);
+        }
+      });
+
+      function saveChanges() {
+        const newEmail = document.getElementById("emailInput").value.trim();
+        const newPassword = document.getElementById("passwordInput").value;
+        const userIndex = allUsers.findIndex(u => u.email === currentUser.email);
+        if (userIndex !== -1) {
+            currentUser.email = newEmail;
+            allUsers[userIndex].email = newEmail;
+            if (newPassword) {
+                currentUser.password = newPassword;
+                allUsers[userIndex].password = newPassword;
+            }
+        }
+        localStorage.setItem("user", JSON.stringify(currentUser));
+        localStorage.setItem("users", JSON.stringify(allUsers));
+        alert("Changes saved successfully!");
+        window.location.href = "/profile";
+      }
+
+      function logout() {
+        const userIndex = allUsers.findIndex(u => u.email === currentUser.email);
+        if (userIndex !== -1) {
+            allUsers[userIndex].loggedIn = false;
+            allUsers[userIndex].devices = allUsers[userIndex].devices.filter(d => d !== deviceId);
+        }
+        localStorage.setItem("users", JSON.stringify(allUsers));
+        localStorage.removeItem("user");
+        alert("You have been logged out.");
+        window.location.href = "/";
+      }
+    </script>
+    <script src="/Global.js"></script>
+</body>
+</html>

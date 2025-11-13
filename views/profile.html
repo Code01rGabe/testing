@@ -1,0 +1,643 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Profile | KnowVa</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Roboto:wght@400;500&family=Lato:wght@400;700&family=Open+Sans:wght@400;600&family=Montserrat:wght@400;600&family=Merriweather:wght@400;700&family=Inconsolata:wght@400;600&family=Source+Code+Pro:wght@400;600&family=Nunito:wght@400;600&family=Raleway:wght@400;600&family=Ubuntu:wght@400;500&family=Playfair+Display:wght@400;700&family=Oswald:wght@400;500&family=Roboto+Mono:wght@400;500&family=PT+Sans:wght@400;700&family=Lora:wght@400;600&family=Inter:wght@400;500;600&family=Work+Sans:wght@400;500&family=Zilla+Slab:wght@400;600&family=Fira+Sans:wght@400;500&family=Quicksand:wght@400;500&family=Karla:wght@400;700&family=Cormorant+Garamond:wght@400;600&family=Josefin+Sans:wght@400;600&family=Arimo:wght@400;600&family=Crimson+Text:wght@400;600&family=BioRhyme:wght@400;700&family=Cabin:wght@400;600&family=Jost:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600&family=IBM+Plex+Sans:wght@400;500&family=Manrope:wght@400;500&family=Space+Grotesk:wght@400;500&family=Syne:wght@400;600&family=Exo+2:wght@400;600&family=Slabo+27px&family=EB+Garamond:wght@400;500&family=Teko:wght@400;500&family=Archivo:wght@400;600&family=Rubik:wght@400;500&family=Cardo:wght@400;700&family=Bebas+Neue&family=Domine:wght@400;600&family=Yanone+Kaffeesatz:wght@400;500&family=Sora:wght@400;600&family=Anton&family=Righteous&family=Pacifico&family=Caveat&family=Press+Start+2P&family=Sacramento&family=Architects+Daughter&family=Lexend:wght@400;500&family=Public+Sans:wght@400;500&family=Special+Elite&family=Dancing+Script&family=Black+Ops+One&display=swap" rel="stylesheet">  <script>
+  (function() {
+    const settings = JSON.parse(localStorage.getItem('user_settings_v3') || '{}');
+    if (settings.theme === 'dark') document.documentElement.classList.add('dark-theme');
+    if (settings.font) document.body.style.fontFamily = settings.font;
+    if (settings.textSize) document.documentElement.style.fontSize = settings.textSize + 'px';
+  })();
+  </script>
+  <style>
+    /* --- Globals & Color Palette --- */
+    :root {
+      --ghost-white: #F8F8FF;
+      --dark-purple: #271F30;
+      --engineering-orange: #D00000;
+
+      --c-bg: var(--ghost-white);
+      --c-surface: #FFFFFF;
+      --c-primary-text: var(--dark-purple);
+      --c-secondary-text: #6c757d;
+      --c-accent: var(--engineering-orange);
+      --c-border: #e0e0e0;
+      --c-button-bg: #efefef;
+      --c-button-text: var(--dark-purple);
+      --c-placeholder-bg: #efefef;
+      --c-placeholder-icon: #a0aec0;
+      --c-modal-overlay: rgba(0,0,0,0.6);
+      --c-success: #2f855a;
+      --c-danger: #e53e3e;
+    }
+
+    html.dark-theme {
+      --c-bg: var(--dark-purple);
+      --c-surface: #3a3145;
+      --c-primary-text: var(--ghost-white);
+      --c-secondary-text: #a8a8a8;
+      --c-border: #4a4253;
+      --c-button-bg: #4a4253;
+      --c-button-text: var(--ghost-white);
+      --c-placeholder-bg: #4a4253;
+      --c-placeholder-icon: #718096;
+      --c-modal-overlay: rgba(0,0,0,0.8);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html.no-transition * { transition: none !important; }
+    body { font-family: 'Poppins', sans-serif; background: var(--c-bg); color: var(--c-primary-text); line-height: 1.6; padding-bottom: 120px; transition: background-color 0.3s, color 0.3s; }
+    
+    /* --- Main Layout --- */
+    .profile-container { max-width: 935px; margin: 30px auto; padding: 0 20px; animation: fadeIn 0.8s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* --- Profile Header --- */
+    .profile-header { display: flex; margin-bottom: 24px; }
+    .profile-picture-container { margin-right: 60px; flex-shrink: 0; cursor: pointer; position: relative; }
+    .profile-picture-wrapper { width: 150px; height: 150px; border-radius: 50%; position: relative; background-color: var(--c-placeholder-bg); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .profile-picture-container:hover .pfp-edit-overlay { transform: scale(1.1); opacity: 1; }
+    .pfp-edit-overlay { position: absolute; bottom: 5px; right: 5px; width: 36px; height: 36px; border-radius: 50%; background: var(--c-surface); color: var(--c-primary-text); display: flex; align-items: center; justify-content: center; opacity: 0.9; transition: all 0.3s ease; font-size: 0.9rem; border: 1px solid var(--c-border); box-shadow: 0 2px 4px rgba(0,0,0,0.1); pointer-events: auto; }
+    .profile-picture { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .pfp-placeholder { font-size: 5rem; color: var(--c-placeholder-icon); }
+    .profile-info { flex-grow: 1; padding-top: 10px; }
+    .profile-info-header { display: flex; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+    #displayUsername { font-size: 1.75rem; font-weight: 300; margin-right: 20px; }
+    .profile-actions button, .profile-actions a { background-color: var(--c-button-bg); border: 1px solid var(--c-border); color: var(--c-button-text); border-radius: 8px; padding: 7px 16px; font-weight: 600; cursor: pointer; margin-right: 10px; text-decoration: none; font-size: 0.9rem; transition: background-color 0.2s; }
+    .profile-actions button:hover, .profile-actions a:hover { background-color: var(--c-border); }
+    .profile-stats { display: flex; gap: 40px; }
+    .stat { font-size: 1rem; } .stat strong { font-weight: 600; }
+    .profile-about-me { margin-top: 20px; }
+    .profile-about-me p { line-height: 1.5; font-weight: 500; white-space: pre-wrap; }
+    
+    /* Divider & Content */
+    .divider { border-top: 1px solid var(--c-border); margin: 0; }
+    .profile-content { padding-top: 20px; }
+    .content-section { margin-bottom: 24px; }
+    .content-section h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; color: var(--c-primary-text); }
+    .content-section p { line-height: 1.5; white-space: pre-wrap; }
+    .connections-list { display: flex; flex-wrap: wrap; gap: 15px; }
+    .connection-link { color: var(--c-primary-text); text-decoration: none; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 8px; background-color: var(--c-button-bg); transition: background-color 0.2s; }
+    .connection-link:hover { background-color: var(--c-border); }
+    .interests-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .interest-tag { background: var(--c-button-bg); color: var(--c-primary-text); padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; }
+    
+    /* Modals */
+    .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: var(--c-modal-overlay); align-items: center; justify-content: center; }
+    .modal.show { display: flex; }
+    .modal-content { background-color: var(--c-surface); margin: auto; padding: 30px; border: 1px solid var(--c-border); width: 90%; max-width: 600px; border-radius: 12px; position: relative; animation: slideIn 0.3s ease-out; }
+    @keyframes slideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .close-btn { color: var(--c-secondary-text); position: absolute; top: 0.9375rem; right: 1.25rem; font-size: 1.75rem; font-weight: bold; cursor: pointer; }
+    .close-btn:hover { color: var(--c-primary-text); }
+    .modal h2 { margin-bottom: 20px; text-align: center; }
+
+    /* Form Styles */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-group { margin-bottom: 20px; }
+    .full-width { grid-column: 1 / -1; }
+    label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--c-secondary-text); }
+    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--c-border); border-radius: 6px; font-size: 1rem; background-color: var(--c-bg); color: var(--c-primary-text); transition: border-color 0.2s, box-shadow 0.2s; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--c-accent); }
+    textarea { resize: vertical; min-height: 100px; }
+    .social-link-group { display: flex; align-items: center; gap: 10px; }
+    .social-link-group i { color: var(--c-secondary-text); width: 16px; text-align: center; }
+    .interests-container { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border: 1px solid var(--c-border); border-radius: 8px; margin-bottom: 10px; min-height: 40px; }
+    .tag { background: var(--c-button-bg); color: var(--c-primary-text); padding: 5px 12px; border-radius: 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 5px; }
+    .tag .remove-tag { cursor: pointer; font-weight: bold; }
+    .save-btn { margin-top: 10px; padding: 14px; background-color: var(--c-accent); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .save-btn:hover { opacity: 0.85; } .save-btn.success { background-color: var(--c-success); } .save-btn:disabled { background-color: #a0aec0; cursor: not-allowed; }
+
+    /* PFP Modal Styles */
+    #pfpModal .modal-content { max-width: 650px; }
+    .pfp-options { list-style: none; margin-bottom: 20px; }
+    .pfp-options li { padding: 14px 20px; cursor: pointer; font-weight: 500; text-align: center; border-bottom: 1px solid var(--c-border); transition: background-color 0.2s; }
+    .pfp-options li:first-child { border-top: 1px solid var(--c-border); }
+    .pfp-options li:hover { background-color: var(--c-button-bg); }
+    .pfp-options li.danger { color: var(--c-danger); }
+    .pfp-gallery { padding: 0 10px; max-height: 50vh; overflow-y: auto; }
+    .pfp-gallery h4 { font-size: 0.9rem; color: var(--c-secondary-text); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px; }
+    .pfp-image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+    .pfp-image-grid img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+    .pfp-image-grid img:hover { transform: scale(1.05); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    
+    /* Bubble Nav & Toast */
+    .bubble-nav { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 15px; padding: 15px 25px; background: rgba(39, 31, 48, 0.85); backdrop-filter: blur(10px); border-radius: 50px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); animation: float-nav 6s ease-in-out infinite; z-index: 1000; }
+    html.dark-theme .bubble-nav { background: rgba(26, 32, 44, 0.85); }
+    .bubble { width: 60px; height: 60px; border-radius: 50%; background: var(--dark-purple); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; cursor: pointer; text-decoration: none; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); animation: float 5s ease-in-out infinite; position: relative; overflow: hidden; }
+    html.dark-theme .bubble { background: #1a202c; }
+    .bubble:hover { transform: translateY(-10px) scale(1.1); background: var(--c-accent); box-shadow: 0 15px 25px rgba(208, 0, 0, 0.3); }
+    .bubble.active { background: var(--c-accent); transform: scale(1.1); }
+    @keyframes float-nav { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .bubble:nth-child(2) { animation-delay: 0.5s; } .bubble:nth-child(3) { animation-delay: 1s; } .bubble:nth-child(4) { animation-delay: 1.5s; } .bubble:nth-child(5) { animation-delay: 2s; } .bubble:nth-child(6) { animation-delay: 2.5s; } .bubble:nth-child(7) { animation-delay: 3s; }
+    .ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.6); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+    @keyframes ripple-animation { to { transform: scale(2.5); opacity: 0; } }
+    .toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); padding: 12px 25px; border-radius: 8px; background-color: var(--c-success); color: white; font-weight: 500; box-shadow: 0 5px 15px rgba(0,0,0,0.2); transition: bottom 0.5s ease-in-out; z-index: 3000; }
+    .toast.show { bottom: 120px; }
+    .toast.error { background-color: var(--c-danger); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .profile-header { flex-direction: column; align-items: center; text-align: center; }
+      .profile-picture-container { margin-right: 0; margin-bottom: 20px; }
+      .profile-info-header { justify-content: center; }
+      .profile-stats { justify-content: center; gap: 20px; }
+      .profile-info { text-align: center; }
+      .profile-about-me p { text-align: center; }
+      body { padding-bottom: 100px; }
+      .bubble-nav { bottom: 20px; padding: 10px 15px; gap: 10px; }
+      .bubble { width: 50px; height: 50px; font-size: 1.2rem; }
+      .toast.show { bottom: 100px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script>
+    (function() {
+      try {
+        const settingsRaw = localStorage.getItem('user_settings_v3');
+        if (settingsRaw) {
+          const settings = JSON.parse(settingsRaw);
+          if (settings.theme === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+          }
+          if(settings.font) document.documentElement.style.fontFamily = settings.font;
+          if(settings.textSize) document.documentElement.style.fontSize = `${settings.textSize}px`;
+        }
+        document.documentElement.classList.add('no-transition');
+      } catch (e) { console.warn('Could not apply pre-load settings', e); }
+    })();
+  </script>
+</head>
+<body>
+  
+  <main class="profile-container">
+    <header class="profile-header">
+      <div class="profile-picture-container" id="pfpContainer">
+        <div class="profile-picture-wrapper">
+          <div class="pfp-placeholder" id="pfpPlaceholder"><i class="fas fa-user"></i></div>
+          <img src="" class="profile-picture" id="profilePicture" alt="Profile picture" style="display: none;">
+        </div>
+        <div class="pfp-edit-overlay" id="pfpEditBtn"><i class="fas fa-pencil-alt"></i></div>
+      </div>
+      <section class="profile-info">
+        <div class="profile-info-header">
+          <h1 id="displayUsername" data-i18n="username_placeholder">Username</h1>
+          <div class="profile-actions">
+            <button id="openModalBtn" data-i18n="editProfile">Edit Profile</button>
+            <a href="/settings" aria-label="Settings" data-i18n-title="settings"><i class="fas fa-cog"></i></a>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div class="stat"><strong id="followersCount">0</strong> <span data-i18n="followers">Followers</span></div>
+          <div class="stat"><strong id="followingCount">0</strong> <span data-i18n="following">Following</span></div>
+          <div class="stat"><strong id="friendsCount">0</strong> <span data-i18n="friends">Friends</span></div>
+        </div>
+        <div class="profile-about-me" id="aboutMeDisplayContainer" style="display: none;">
+          <p id="displayAboutMe"></p>
+        </div>
+      </section>
+    </header>
+    <hr class="divider"/>
+    <div class="profile-content">
+        <div class="content-section" id="bioSection" style="display: none;">
+          <h3 data-i18n="bio">Bio</h3>
+          <p id="displayBio"></p>
+          <div style="margin-top: 10px; font-size: 0.9rem; color: var(--c-secondary-text); display: flex; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <span id="displayPronouns"></span>
+            <span id="displayLocation"></span>
+          </div>
+        </div>
+        <div class="content-section" id="connectionsSection" style="display: none;">
+            <h3 data-i18n="connections">Connections</h3>
+            <div class="connections-list" id="displayConnections"></div>
+        </div>
+        <div class="content-section" id="interestsSection" style="display: none;">
+            <h3 data-i18n="interests">Interests</h3>
+            <div class="interests-list" id="displayInterests"></div>
+        </div>
+    </div>
+  </main>
+  
+  <div id="editProfileModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="closeModalBtn">&times;</span>
+      <h2 data-i18n="editProfile">Edit Profile</h2>
+      <form id="profileForm">
+        <div class="profile-picture-wrapper" id="modalPfpTrigger" style="width: 100px; height: 100px; margin: 0 auto 20px; cursor: pointer;" data-i18n-title="changeProfilePhoto" aria-label="Change profile picture">
+            <div class="pfp-placeholder" id="modalPfpPlaceholder" style="font-size: 3rem;"><i class="fas fa-user"></i></div>
+            <img src="" class="profile-picture" id="modalProfilePicture" alt="Profile picture preview" style="display: none;">
+        </div>
+        
+        <div class="form-grid">
+            <div class="form-group"><label for="username" data-i18n="username">Username</label><input type="text" id="username" placeholder="e.g., janedoe"></div>
+            <div class="form-group"><label for="pronouns" data-i18n="pronouns">Pronouns</label><select id="pronouns"><option value="" data-i18n="selectPronouns">Select Pronouns</option><option>She/Her</option><option>He/Him</option><option>They/Them</option><option>Other</option></select></div>
+        </div>
+        <div class="form-group full-width"><label for="aboutMe" data-i18n="aboutMeShort">About Me (short summary)</label><textarea id="aboutMe" rows="3" maxlength="250" placeholder="A short tagline about you..."></textarea></div>
+        <div class="form-group full-width"><label for="bio" data-i18n="bio">Bio</label><textarea id="bio" rows="3" maxlength="1500" placeholder="Let people know more about you, your hobbies, etc..."></textarea></div>
+        <div class="form-group full-width"><label for="location" data-i18n="location">Location</label><input type="text" id="location" placeholder="e.g., San Francisco, CA"></div>
+        <div class="form-grid">
+            <div class="form-group"><label>Twitter</label><div class="social-link-group"><i class="fab fa-twitter"></i><input type="text" id="twitter" placeholder="twitter_handle"></div></div>
+            <div class="form-group"><label>GitHub</label><div class="social-link-group"><i class="fab fa-github"></i><input type="text" id="github" placeholder="github_username"></div></div>
+            <div class="form-group"><label>Instagram</label><div class="social-link-group"><i class="fab fa-instagram"></i><input type="text" id="instagram" placeholder="instagram_username"></div></div>
+            <div class="form-group"><label>Discord</label><div class="social-link-group"><i class="fab fa-discord"></i><input type="text" id="discord" placeholder="discord_username#1234"></div></div>
+            <div class="form-group"><label>Facebook</label><div class="social-link-group"><i class="fab fa-facebook"></i><input type="text" id="facebook" placeholder="facebook.username"></div></div>
+            <div class="form-group"><label>YouTube</label><div class="social-link-group"><i class="fab fa-youtube"></i><input type="text" id="youtube" placeholder="@youtube_handle"></div></div>
+        </div>
+         <div class="form-group full-width"><label>Website</label><div class="social-link-group"><i class="fas fa-globe"></i><input type="text" id="website" placeholder="your-website.com"></div></div>
+
+        <div class="form-group full-width">
+            <label for="interestInput" data-i18n="interests">Interests</label>
+            <div id="interestsContainer" class="interests-container"></div>
+            <input type="text" id="interestInput" data-i18n-placeholder="interestsPlaceholder" placeholder="Add an interest and press Enter">
+        </div>
+        <button type="submit" class="save-btn" id="saveBtn"><i class="fas fa-save"></i><span data-i18n="saveChanges">Save Changes</span></button>
+      </form>
+    </div>
+  </div>
+  
+  <div id="pfpModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="closePfpModalBtn">&times;</span>
+      <h2 data-i18n="changeProfilePhoto">Change Profile Photo</h2>
+      <ul class="pfp-options">
+          <li id="uploadPfpBtn" data-i18n="browseFiles">Browse Files</li>
+          <li id="webPfpBtn" data-i18n="browseWeb">Browse Photos from the Web</li>
+          <li id="removePfpBtn" class="danger" data-i18n="removePhoto">Remove Current Photo</li>
+      </ul>
+      <div class="pfp-gallery">
+        <h4 data-i18n="stockPhotos">Stock Photos</h4>
+        <div class="pfp-image-grid" id="stockPhotosGrid">
+          <!-- Stock photos are unchanged -->
+          <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=200" alt="Stock Photo: Laptop with code"><img src="https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?q=80&w=200" alt="Stock Photo: The Earth from space"><img src="https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?q=80&w=200" alt="Stock Photo: Mountain landscape"><img src="https://images.unsplash.com/photo-1472214103451-9374bd1c798e?q=80&w=200" alt="Stock Photo: Grassy field"><img src="https://images.unsplash.com/photo-1532274402911-5a369e4c4bb5?q=80&w=200" alt="Stock Photo: Lake with wooden dock"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=200" alt="Stock Photo: Starry mountain"><img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=200" alt="Stock Photo: Green valley"><img src="https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?q=80&w=200" alt="Stock Photo: Beach at sunset"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200" alt="Stock Photo: Portrait of a woman"><img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200" alt="Stock Photo: Portrait of a man"><img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=200" alt="Stock Photo: A cat"><img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?q=80&w=200" alt="Stock Photo: A dog"><img src="https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?q=80&w=200" alt="Stock Photo: Cat with glasses"><img src="https://images.unsplash.com/photo-1538370965046-79c0d6907d47?q=80&w=200" alt="Stock Photo: Galaxy"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=200" alt="Stock Photo: Earth from space"><img src="https://images.unsplash.com/photo-1543362906-acfc16c67564?q=80&w=200" alt="Stock Photo: Stack of books"><img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=200" alt="Stock Photo: Library"><img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?q=80&w=200" alt="Stock Photo: Healthy salad"><img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=200" alt="Stock Photo: Breakfast food"><img src="https://images.unsplash.com/photo-1508921912186-1d1a45ebb3c1?q=80&w=200" alt="Stock Photo: Camera on a desk"><img src="https://images.unsplash.com/photo-1485579149621-3123dd979885?q=80&w=200" alt="Stock Photo: Person with headphones"><img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=200" alt="Stock Photo: Music notes"><img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=200" alt="Stock Photo: Team working together"><img src="https://images.unsplash.com/photo-1552083375-1447ce886485?q=80&w=200" alt="Stock Photo: Path in forest"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=200" alt="Stock Photo: Mountain layers"><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=200" alt="Stock Photo: Sunlit forest path"><img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=200" alt="Stock Photo: Black headphones"><img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=200" alt="Stock Photo: Neon sign"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=200" alt="Stock Photo: Person lifting weights"><img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=200" alt="Stock Photo: Person running on track"><img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=200" alt="Stock Photo: Cityscape at night"><img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?q=80&w=200" alt="Stock Photo: Laptop on a desk"><img src="https://images.unsplash.com/photo-1516259762381-22954d7d3ad2?q=80&w=200" alt="Stock Photo: Code on a dark screen"><img src="https://images.unsplash.com/photo-1523961131990-5ea7c61b2107?q=80&w=200" alt="Stock Photo: Abstract network">
+        </div>
+        <hr class="divider" style="margin: 20px 0;">
+        <div id="pfpHistoryContainer" style="display: none;">
+            <h4 data-i18n="previouslyUsed">Previously Used</h4>
+            <div class="pfp-image-grid" id="pfpHistoryGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="pfpInput" accept="image/*" style="display: none;">
+  <div class="toast" id="toast">Profile Saved!</div>
+
+    <nav class="bubble-nav">
+        <a href="/home" class="bubble" title="Home" data-page="home"><i class="fas fa-home"></i></a>
+        <a href="/courses" class="bubble" title="Courses" data-page="courses"><i class="fas fa-book"></i></a>
+        <a href="/profile" class="bubble  active" title="Profile" data-page="profile"><i class="fas fa-user"></i></a>
+        <a href="/achievements" class="bubble" title="Achievements" data-page="achievements"><i class="fas fa-trophy"></i></a>
+        <a href="/social" class="bubble" title="Social" data-page="social"><i class="fas fa-users"></i></a>
+        <a href="/contact" class="bubble" title="Contact" data-page="contact"><i class="fas fa-envelope"></i></a>
+        <a href="/settings" class="bubble" title="Settings" data-page="settings"><i class="fas fa-gear"></i></a>
+    </nav>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const q = (selector) => document.querySelector(selector);
+        const qa = (selector) => document.querySelectorAll(selector);
+
+        const openModalBtn = q('#openModalBtn');
+        const closeModalBtn = q('#closeModalBtn');
+        const editProfileModal = q('#editProfileModal');
+        const profileForm = q('#profileForm');
+        const toast = q('#toast');
+        const pfpContainer = q('#pfpContainer');
+        const pfpEditBtn = q('#pfpEditBtn');
+        const pfpModal = q('#pfpModal');
+        const closePfpModalBtn = q('#closePfpModalBtn');
+        const modalPfpTrigger = q('#modalPfpTrigger');
+        const pfpInput = q('#pfpInput');
+        const uploadPfpBtn = q('#uploadPfpBtn');
+        const webPfpBtn = q('#webPfpBtn');
+        const removePfpBtn = q('#removePfpBtn');
+        const stockPhotosGrid = q('#stockPhotosGrid');
+        const pfpHistoryGrid = q('#pfpHistoryGrid');
+        const pfpHistoryContainer = q('#pfpHistoryContainer');
+
+        let currentInterests = [];
+        let uiSettings = {};
+        
+        const UI_SOUNDS = {
+            toggle: new Audio("Sounds/Toggle.wav"),
+            save: new Audio("Sounds/Save.mp3"),
+        };
+        let activeSounds = { 
+            click: new Audio(), 
+            typing: new Audio() 
+        };
+
+        const PFP_HISTORY_KEY = 'userPfpHistory';
+        const MAX_PFP_HISTORY = 8;
+        const BANNED_WORDS = ['fuck', 'shit', 'bitch', 'cunt', 'asshole', 'pussy', 'dick', 'nigger', 'nigga', 'motherfucker', 'cock', 'slut', 'whore', 'faggot', 'fag', 'damn', 'hell'];
+        const SETTINGS_KEY = 'user_settings_v3';
+        
+  const TRANSLATIONS = {
+      en: { welcome: "Welcome!", description: "Click the gear icon to open settings.", settingsTitle: "Settings", openSettings: "Open Settings", closeSettings: "Close Settings", appearance: "Appearance", darkMode: "Dark Mode", textSize: "Text Size", font: "Font", language: "Language", languageLabel: "Language", preferences: "Preferences", notifications: "Notifications", autoSave: "Auto-Save", soundEffects: "Sound Effects", saveSettings: "Save", typingTest: "Typing Sound Test", typeToTest: "Type here to test...", savedMessage: "Settings saved!", clickSound: "Click Sound", typingSound: "Typing Sound" },
+      es: { welcome: "¡Bienvenido!", description: "Haga clic en el icono de engranaje para abrir la configuración.", settingsTitle: "Ajustes", openSettings: "Abrir Ajustes", closeSettings: "Cerrar Ajustes", appearance: "Apariencia", darkMode: "Modo Oscuro", textSize: "Tamaño del Texto", font: "Fuente", language: "Idioma", languageLabel: "Idioma", preferences: "Preferencias", notifications: "Notificaciones", autoSave: "Auto-Guardar", soundEffects: "Efectos de Sonido", saveSettings: "Guardar", typingTest: "Prueba de Sonido de Escritura", typeToTest: "Escribe aquí para probar...", savedMessage: "¡Ajustes guardados!", clickSound: "Sonido de Clic", typingSound: "Sonido de Escritura" },
+      fr: { welcome: "Bienvenue !", description: "Cliquez sur l'icône d'engrenage pour ouvrir les paramètres.", settingsTitle: "Paramètres", openSettings: "Ouvrir les Paramètres", closeSettings: "Fermer les Paramètres", appearance: "Apparence", darkMode: "Mode Sombre", textSize: "Taille du Texte", font: "Police", language: "Langue", languageLabel: "Langue", preferences: "Préférences", notifications: "Notifications", autoSave: "Sauvegarde Auto", soundEffects: "Effets Sonores", saveSettings: "Enregistrer", typingTest: "Test de Son de Frappe", typeToTest: "Tapez ici pour tester...", savedMessage: "Paramètres enregistrés !", clickSound: "Son de Clic", typingSound: "Son de Frappe" },
+      de: { welcome: "Willkommen!", description: "Klicken Sie auf das Zahnrad-Symbol, um die Einstellungen zu öffnen.", settingsTitle: "Einstellungen", openSettings: "Einstellungen öffnen", closeSettings: "Einstellungen schließen", appearance: "Erscheinungsbild", darkMode: "Dunkelmodus", textSize: "Textgröße", font: "Schriftart", language: "Sprache", languageLabel: "Sprache", preferences: "Präferenzen", notifications: "Benachrichtigungen", autoSave: "Auto-Speichern", soundEffects: "Soundeffekte", saveSettings: "Speichern", typingTest: "Tipp-Sound-Test", typeToTest: "Tippen Sie hier zum Testen...", savedMessage: "Einstellungen gespeichert!", clickSound: "Klickgeräusch", typingSound: "Tippgeräusch" },
+      zh: { welcome: "欢迎！", description: "点击齿轮图标打开设置。", settingsTitle: "设置", openSettings: "打开设置", closeSettings: "关闭设置", appearance: "外观", darkMode: "深色模式", textSize: "字体大小", font: "字体", language: "语言", languageLabel: "语言", preferences: "偏好", notifications: "通知", autoSave: "自动保存", soundEffects: "音效", saveSettings: "保存", typingTest: "打字声音测试", typeToTest: "在此输入以测试...", savedMessage: "设置已保存！", clickSound: "点击声音", typingSound: "打字声音" },
+      ja: { welcome: "ようこそ！", description: "歯車アイコンをクリックして設定を開きます。", settingsTitle: "設定", openSettings: "設定を開く", closeSettings: "設定を閉じる", appearance: "外観", darkMode: "ダークモード", textSize: "文字サイズ", font: "フォント", language: "言語", languageLabel: "言語", preferences: "環境設定", notifications: "通知", autoSave: "自動保存", soundEffects: "効果音", saveSettings: "保存", typingTest: "タイピング音テスト", typeToTest: "ここに入力してテスト...", savedMessage: "設定が保存されました！", clickSound: "クリック音", typingSound: "タイピング音" },
+      ru: { welcome: "Добро пожаловать!", description: "Нажмите на значок шестеренки, чтобы открыть настройки.", settingsTitle: "Настройки", openSettings: "Открыть настройки", closeSettings: "Закрыть настройки", appearance: "Внешний вид", darkMode: "Темный режим", textSize: "Размер текста", font: "Шрифт", language: "Язык", languageLabel: "Язык", preferences: "Предпочтения", notifications: "Уведомления", autoSave: "Автосохранение", soundEffects: "Звуковые эффекты", saveSettings: "Сохранить", typingTest: "Тест звука набора текста", typeToTest: "Печатайте здесь для теста...", savedMessage: "Настройки сохранены!", clickSound: "Звук клика", typingSound: "Звук набора текста" },
+      ar: { welcome: "أهلاً بك!", description: "انقر على أيقونة الترس لفتح الإعدادات.", settingsTitle: "الإعدادات", openSettings: "فتح الإعدادات", closeSettings: "إغلاق الإعدادات", appearance: "المظهر", darkMode: "الوضع الداكن", textSize: "حجم الخط", font: "الخط", language: "اللغة", languageLabel: "اللغة", preferences: "التفضيلات", notifications: "الإشعارات", autoSave: "حفظ تلقائي", soundEffects: "المؤثرات الصوتية", saveSettings: "حفظ", typingTest: "اختبار صوت الكتابة", typeToTest: "اكتب هنا للاختبار...", savedMessage: "تم حفظ الإعدادات!", clickSound: "صوت النقر", typingSound: "صوت الكتابة" },
+      hi: { welcome: " आपका स्वागत है!", description: "सेटिंग्स खोलने के लिए गियर आइकन पर क्लिक करें।", settingsTitle: "सेटिंग्स", openSettings: "सेटिंग्स खोलें", closeSettings: "सेटिंग्स बंद करें", appearance: "दिखावट", darkMode: "डार्क मोड", textSize: "टेक्स्ट का आकार", font: "फ़ॉन्ट", language: "भाषा", languageLabel: "भाषा", preferences: "वरीयताएँ", notifications: "सूचनाएं", autoSave: "स्वतः सहेजें", soundEffects: "ध्वनि प्रभाव", saveSettings: "सहेजें", typingTest: "टाइपिंग ध्वनि परीक्षण", typeToTest: "परीक्षण के लिए यहां टाइप करें...", savedMessage: "सेटिंग्स सहेजी गईं!", clickSound: "क्लिक ध्वनि", typingSound: "टाइपिंग ध्वनि" },
+      pt: { welcome: "Bem-vindo!", description: "Clique no ícone de engrenagem para abrir as configurações.", settingsTitle: "Configurações", openSettings: "Abrir Configurações", closeSettings: "Fechar Configurações", appearance: "Aparência", darkMode: "Modo Escuro", textSize: "Tamanho do Texto", font: "Fonte", language: "Idioma", languageLabel: "Idioma", preferences: "Preferências", notifications: "Notificações", autoSave: "Salvamento Automático", soundEffects: "Efeitos Sonoros", saveSettings: "Salvar", typingTest: "Teste de Som de Digitação", typeToTest: "Digite aqui para testar...", savedMessage: "Configurações salvas!", clickSound: "Som de Clique", typingSound: "Som de Digitação" },
+      it: { welcome: "Benvenuto!", description: "Fai clic sull'icona a forma di ingranaggio per aprire le impostazioni.", settingsTitle: "Impostazioni", openSettings: "Apri Impostazioni", closeSettings: "Chiudi Impostazioni", appearance: "Aspetto", darkMode: "Modalità Scura", textSize: "Dimensione Testo", font: "Carattere", language: "Lingua", languageLabel: "Lingua", preferences: "Preferenze", notifications: "Notifiche", autoSave: "Salvataggio Automatico", soundEffects: "Effetti Sonori", saveSettings: "Salva", typingTest: "Test Suono Digitazione", typeToTest: "Scrivi qui per provare...", savedMessage: "Impostazioni salvate!", clickSound: "Suono del Clic", typingSound: "Suono di Digitazione" },
+      ko: { welcome: "환영합니다!", description: "톱니바퀴 아이콘을 클릭하여 설정을 엽니다.", settingsTitle: "설정", openSettings: "설정 열기", closeSettings: "설정 닫기", appearance: "모양", darkMode: "다크 모드", textSize: "텍스트 크기", font: "글꼴", language: "언어", languageLabel: "언어", preferences: "기본 설정", notifications: "알림", autoSave: "자동 저장", soundEffects: "음향 효과", saveSettings: "저장", typingTest: "타이핑 소리 테스트", typeToTest: "여기에 입력하여 테스트하세요...", savedMessage: "설정이 저장되었습니다!", clickSound: "클릭 소리", typingSound: "타이핑 소리" },
+      tr: { welcome: "Hoş geldiniz!", description: "Ayarları açmak için dişli simgesine tıklayın.", settingsTitle: "Ayarlar", openSettings: "Ayarları Aç", closeSettings: "Ayarları Kapat", appearance: "Görünüm", darkMode: "Karanlık Mod", textSize: "Metin Boyutu", font: "Yazı Tipi", language: "Dil", languageLabel: "Dil", preferences: "Tercihler", notifications: "Bildirimler", autoSave: "Otomatik Kaydet", soundEffects: "Ses Efektleri", saveSettings: "Kaydet", typingTest: "Yazma Sesi Testi", typeToTest: "Test etmek için buraya yazın...", savedMessage: "Ayarlar kaydedildi!", clickSound: "Tıklama Sesi", typingSound: "Yazma Sesi" },
+      nl: { welcome: "Welkom!", description: "Klik op het tandwielpictogram om de instellingen te openen.", settingsTitle: "Instellingen", openSettings: "Instellingen openen", closeSettings: "Instellingen sluiten", appearance: "Uiterlijk", darkMode: "Donkere modus", textSize: "Tekstgrootte", font: "Lettertype", language: "Taal", languageLabel: "Taal", preferences: "Voorkeuren", notifications: "Meldingen", autoSave: "Automatisch opslaan", soundEffects: "Geluidseffecten", saveSettings: "Opslaan", typingTest: "Typgeluid Test", typeToTest: "Typ hier om te testen...", savedMessage: "Instellingen opgeslagen!", clickSound: "Klikgeluid", typingSound: "Typgeluid" },
+      pl: { welcome: "Witaj!", description: "Kliknij ikonę koła zębatego, aby otworzyć ustawienia.", settingsTitle: "Ustawienia", openSettings: "Otwórz ustawienia", closeSettings: "Zamknij ustawienia", appearance: "Wygląd", darkMode: "Tryb ciemny", textSize: "Rozmiar tekstu", font: "Czcionka", language: "Język", languageLabel: "Język", preferences: "Preferencje", notifications: "Powiadomienia", autoSave: "Autozapis", soundEffects: "Efekty dźwiękowe", saveSettings: "Zapisz", typingTest: "Test dźwięku pisania", typeToTest: "Wpisz tutaj, aby przetestować...", savedMessage: "Ustawienia zapisane!", clickSound: "Dźwięk kliknięcia", typingSound: "Dźwięk pisania" },
+      sv: { welcome: "Välkommen!", description: "Klicka på kugghjulsikonen för att öppna inställningar.", settingsTitle: "Inställningar", openSettings: "Öppna inställningar", closeSettings: "Stäng inställningar", appearance: "Utseende", darkMode: "Mörkt läge", textSize: "Textstorlek", font: "Teckensnitt", language: "Språk", languageLabel: "Språk", preferences: "Preferenser", notifications: "Notifieringar", autoSave: "Spara automatiskt", soundEffects: "Ljudeffekter", saveSettings: "Spara", typingTest: "Skrivljudtest", typeToTest: "Skriv här för att testa...", savedMessage: "Inställningar sparade!", clickSound: "Klickljud", typingSound: "Skrivljud" },
+      vi: { welcome: "Chào mừng!", description: "Nhấp vào biểu tượng bánh răng để mở cài đặt.", settingsTitle: "Cài đặt", openSettings: "Mở Cài đặt", closeSettings: "Đóng Cài đặt", appearance: "Giao diện", darkMode: "Chế độ tối", textSize: "Cỡ chữ", font: "Phông chữ", language: "Ngôn ngữ", languageLabel: "Ngôn ngữ", preferences: "Tùy chọn", notifications: "Thông báo", autoSave: "Tự động lưu", soundEffects: "Hiệu ứng âm thanh", saveSettings: "Lưu", typingTest: "Kiểm tra âm thanh gõ phím", typeToTest: "Gõ vào đây để kiểm tra...", savedMessage: "Đã lưu cài đặt!", clickSound: "Âm thanh nhấp chuột", typingSound: "Âm thanh gõ phím" },
+      th: { welcome: "ยินดีต้อนรับ!", description: "คลิกไอคอนรูปเฟืองเพื่อเปิดการตั้งค่า", settingsTitle: "การตั้งค่า", openSettings: "เปิดการตั้งค่า", closeSettings: "ปิดการตั้งค่า", appearance: "ลักษณะ", darkMode: "โหมดมืด", textSize: "ขนาดตัวอักษร", font: "แบบอักษร", language: "ภาษา", languageLabel: "ภาษา", preferences: "ค่ากำหนด", notifications: "การแจ้งเตือน", autoSave: "บันทึกอัตโนมัติ", soundEffects: "เอฟเฟกต์เสียง", saveSettings: "บันทึก", typingTest: "ทดสอบเสียงพิมพ์", typeToTest: "พิมพ์ที่นี่เพื่อทดสอบ...", savedMessage: "บันทึกการตั้งค่าแล้ว!", clickSound: "เสียงคลิก", typingSound: "เสียงพิมพ์" },
+      id: { welcome: "Selamat Datang!", description: "Klik ikon roda gigi untuk membuka pengaturan.", settingsTitle: "Pengaturan", openSettings: "Buka Pengaturan", closeSettings: "Tutup Pengaturan", appearance: "Tampilan", darkMode: "Mode Gelap", textSize: "Ukuran Teks", font: "Font", language: "Bahasa", languageLabel: "Bahasa", preferences: "Preferensi", notifications: "Notifikasi", autoSave: "Simpan Otomatis", soundEffects: "Efek Suara", saveSettings: "Simpan", typingTest: "Tes Suara Mengetik", typeToTest: "Ketik di sini untuk menguji...", savedMessage: "Pengaturan disimpan!", clickSound: "Suara Klik", typingSound: "Suara Mengetik" },
+      el: { welcome: "Καλώς ήρθατε!", description: "Κάντε κλικ στο εικονίδιο με το γρανάζι για να ανοίξετε τις ρυθμίσεις.", settingsTitle: "Ρυθμίσεις", openSettings: "Άνοιγμα Ρυθμίσεων", closeSettings: "Κλείσιμο Ρυθμίσεων", appearance: "Εμφάνιση", darkMode: "Σκοτεινή λειτουργία", textSize: "Μέγεθος κειμένου", font: "Γραμματοσειρά", language: "Γλώσσα", languageLabel: "Γλώσσα", preferences: "Προτιμήσεις", notifications: "Ειδοποιήσεις", autoSave: "Αυτόματη αποθήκευση", soundEffects: "Ηχητικά εφέ", saveSettings: "Αποθήκευση", typingTest: "Δοκιμή ήχου πληκτρολόγησης", typeToTest: "Πληκτρολογήστε εδώ για δοκιμή...", savedMessage: "Οι ρυθμίσεις αποθηκεύτηκαν!", clickSound: "Ήχος κλικ", typingSound: "Ήχος πληκτρολόγησης" },
+      cs: { welcome: "Vítejte!", description: "Kliknutím na ikonu ozubeného kola otevřete nastavení.", settingsTitle: "Nastavení", openSettings: "Otevřít Nastavení", closeSettings: "Zavřít Nastavení", appearance: "Vzhled", darkMode: "Tmavý režim", textSize: "Velikost textu", font: "Písmo", language: "Jazyk", languageLabel: "Jazyk", preferences: "Předvolby", notifications: "Oznámení", autoSave: "Automatické ukládání", soundEffects: "Zvukové efekty", saveSettings: "Uložit", typingTest: "Test zvuku psaní", typeToTest: "Pište zde pro test...", savedMessage: "Nastavení uloženo!", clickSound: "Zvuk kliknutí", typingSound: "Zvuk psaní" },
+      hu: { welcome: "Üdvözöljük!", description: "Kattintson a fogaskerék ikonra a beállítások megnyitásához.", settingsTitle: "Beállítások", openSettings: "Beállítások megnyitása", closeSettings: "Beállítások bezárása", appearance: "Megjelenés", darkMode: "Sötét mód", textSize: "Szövegméret", font: "Betűtípus", language: "Nyelv", languageLabel: "Nyelv", preferences: "Preferenciák", notifications: "Értesítések", autoSave: "Automatikus mentés", soundEffects: "Hanghatások", saveSettings: "Mentés", typingTest: "Gépelési hang teszt", typeToTest: "Ide írjon a teszteléshez...", savedMessage: "Beállítások elmentve!", clickSound: "Kattintás hangja", typingSound: "Gépelés hangja" },
+      ro: { welcome: "Bun venit!", description: "Faceți clic pe pictograma roată dințată pentru a deschide setările.", settingsTitle: "Setări", openSettings: "Deschide Setări", closeSettings: "Închide Setări", appearance: "Aspect", darkMode: "Mod întunecat", textSize: "Dimensiune text", font: "Font", language: "Limbă", languageLabel: "Limbă", preferences: "Preferințe", notifications: "Notificări", autoSave: "Salvare automată", soundEffects: "Efecte sonore", saveSettings: "Salvare", typingTest: "Test sunet tastare", typeToTest: "Tastați aici pentru a testa...", savedMessage: "Setări salvate!", clickSound: "Sunet de clic", typingSound: "Sunet de tastare" },
+      da: { welcome: "Velkommen!", description: "Klik på tandhjulsikonet for at åbne indstillinger.", settingsTitle: "Indstillinger", openSettings: "Åbn Indstillinger", closeSettings: "Luk Indstillinger", appearance: "Udseende", darkMode: "Mørk tilstand", textSize: "Tekststørrelse", font: "Skrifttype", language: "Sprog", languageLabel: "Sprog", preferences: "Præferencer", notifications: "Notifikationer", autoSave: "Gem automatisk", soundEffects: "Lydeffekter", saveSettings: "Gem", typingTest: "Test af tastelyd", typeToTest: "Skriv her for at teste...", savedMessage: "Indstillinger gemt!", clickSound: "Kliklyd", typingSound: "Tastelyd" },
+      fi: { welcome: "Tervetuloa!", description: "Avaa asetukset napsauttamalla hammasrataskuvaketta.", settingsTitle: "Asetukset", openSettings: "Avaa Asetukset", closeSettings: "Sulje Asetukset", appearance: "Ulkoasu", darkMode: "Tumma tila", textSize: "Tekstin koko", font: "Fontti", language: "Kieli", languageLabel: "Kieli", preferences: "Asetukset", notifications: "Ilmoitukset", autoSave: "Automaattinen tallennus", soundEffects: "Äänitehosteet", saveSettings: "Tallenna", typingTest: "Kirjoitusäänen testi", typeToTest: "Kirjoita tähän testataksesi...", savedMessage: "Asetukset tallennettu!", clickSound: "Napsautusääni", typingSound: "Kirjoitusääni" },
+      no: { welcome: "Velkommen!", description: "Klikk på tannhjulikonet for å åpne innstillinger.", settingsTitle: "Innstillinger", openSettings: "Åpne Innstillinger", closeSettings: "Lukk Innstillinger", appearance: "Utseende", darkMode: "Mørk modus", textSize: "Tekststørrelse", font: "Skrifttype", language: "Språk", languageLabel: "Språk", preferences: "Preferanser", notifications: "Varsler", autoSave: "Autolagring", soundEffects: "Lydeffekter", saveSettings: "Lagre", typingTest: "Test av skrivelyde", typeToTest: "Skriv her for å teste...", savedMessage: "Innstillinger lagret!", clickSound: "Klikkelyd", typingSound: "Skrivelyde" },
+      he: { welcome: "ברוך הבא!", description: "לחץ על סמל גלגל השיניים כדי לפתוח את ההגדרות.", settingsTitle: "הגדרות", openSettings: "פתח הגדרות", closeSettings: "סגור הגדרות", appearance: "מראה", darkMode: "מצב כהה", textSize: "גודל טקסט", font: "גופן", language: "שפה", languageLabel: "שפה", preferences: "העדפות", notifications: "התראות", autoSave: "שמירה אוטומטית", soundEffects: "אפקטים קוליים", saveSettings: "שמור", typingTest: "בדיקת צליל הקלדה", typeToTest: "הקלד כאן לבדיקה...", savedMessage: "ההגדרות נשמרו!", clickSound: "צליל לחיצה", typingSound: "צליל הקלדה" },
+      uk: { welcome: "Ласкаво просимо!", description: "Натисніть на іконку шестірні, щоб відкрити налаштування.", settingsTitle: "Налаштування", openSettings: "Відкрити Налаштування", closeSettings: "Закрити Налаштування", appearance: "Зовнішній вигляд", darkMode: "Темний режим", textSize: "Розмір тексту", font: "Шрифт", language: "Мова", languageLabel: "Мова", preferences: "Уподобання", notifications: "Сповіщення", autoSave: "Автозбереження", soundEffects: "Звукові ефекти", saveSettings: "Зберегти", typingTest: "Тест звуку друку", typeToTest: "Друкуйте тут для тестування...", savedMessage: "Налаштування збережено!", clickSound: "Звук кліку", typingSound: "Звук друку" },
+      ms: { welcome: "Selamat Datang!", description: "Klik ikon gear untuk membuka tetapan.", settingsTitle: "Tetapan", openSettings: "Buka Tetapan", closeSettings: "Tutup Tetapan", appearance: "Penampilan", darkMode: "Mod Gelap", textSize: "Saiz Teks", font: "Fon", language: "Bahasa", languageLabel: "Bahasa", preferences: "Keutamaan", notifications: "Pemberitahuan", autoSave: "Simpan Auto", soundEffects: "Kesan Bunyi", saveSettings: "Simpan", typingTest: "Ujian Bunyi Menaip", typeToTest: "Taip di sini untuk menguji...", savedMessage: "Tetapan disimpan!", clickSound: "Bunyi Klik", typingSound: "Bunyi Menaip" },
+      sk: { welcome: "Vitajte!", description: "Kliknutím na ikonu ozubeného kolesa otvorte nastavenia.", settingsTitle: "Nastavenia", openSettings: "Otvoriť Nastavenia", closeSettings: "Zavrieť Nastavenia", appearance: "Vzhľad", darkMode: "Tmavý režim", textSize: "Veľkosť textu", font: "Písmo", language: "Jazyk", languageLabel: "Jazyk", preferences: "Predvoľby", notifications: "Upozornenia", autoSave: "Automatické ukladanie", soundEffects: "Zvukové efekty", saveSettings: "Uložiť", typingTest: "Test zvuku písania", typeToTest: "Píšte sem pre test...", savedMessage: "Nastavenia uložené!", clickSound: "Zvuk kliknutia", typingSound: "Zvuk písania" },
+      bg: { welcome: "Добре дошли!", description: "Кликнете върху иконата със зъбно колело, за да отворите настройките.", settingsTitle: "Настройки", openSettings: "Отвори Настройки", closeSettings: "Затвори Настройки", appearance: "Външен вид", darkMode: "Тъмен режим", textSize: "Размер на текста", font: "Шрифт", language: "Език", languageLabel: "Език", preferences: "Предпочитания", notifications: "Известия", autoSave: "Автоматично запазване", soundEffects: "Звукови ефекти", saveSettings: "Запази", typingTest: "Тест на звук при писане", typeToTest: "Пишете тук за тест...", savedMessage: "Настройките са запазени!", clickSound: "Звук при клик", typingSound: "Звук при писане" },
+      lt: { welcome: "Sveiki atvykę!", description: "Spustelėkite krumpliaračio piktogramą, kad atidarytumėte nustatymus.", settingsTitle: "Nustatymai", openSettings: "Atidaryti Nustatymus", closeSettings: "Uždaryti Nustatymus", appearance: "Išvaizda", darkMode: "Tamsus režimas", textSize: "Teksto dydis", font: "Šriftas", language: "Kalba", languageLabel: "Kalba", preferences: "Nuostatos", notifications: "Pranešimai", autoSave: "Automatinis išsaugojimas", soundEffects: "Garso efektai", saveSettings: "Išsaugoti", typingTest: "Spausdinimo garso testas", typeToTest: "Rašykite čia, kad išbandytumėte...", savedMessage: "Nustatymai išsaugoti!", clickSound: "Paspaudimo garsas", typingSound: "Spausdinimo garsas" },
+      sl: { welcome: "Dobrodošli!", description: "Kliknite na ikono zobnika, da odprete nastavitve.", settingsTitle: "Nastavitve", openSettings: "Odpri Nastavitve", closeSettings: "Zapri Nastavitve", appearance: "Videz", darkMode: "Temni način", textSize: "Velikost besedila", font: "Pisava", language: "Jezik", languageLabel: "Jezik", preferences: "Preference", notifications: "Obvestila", autoSave: "Samodejno shranjevanje", soundEffects: "Zvočni učinki", saveSettings: "Shrani", typingTest: "Test zvoka tipkanja", typeToTest: "Tipkajte tukaj za test...", savedMessage: "Nastavitve shranjene!", clickSound: "Zvok klika", typingSound: "Zvok tipkanja" },
+      et: { welcome: "Tere tulemast!", description: "Seadete avamiseks klõpsake hammasrattaikoonil.", settingsTitle: "Seaded", openSettings: "Ava Seaded", closeSettings: "Sule Seaded", appearance: "Välimus", darkMode: "Tume režiim", textSize: "Teksti suurus", font: "Font", language: "Keel", languageLabel: "Keel", preferences: "Eelistused", notifications: "Märguanded", autoSave: "Automaatne salvestamine", soundEffects: "Heliefektid", saveSettings: "Salvesta", typingTest: "Trükkimisheli test", typeToTest: "Testimiseks trükkige siia...", savedMessage: "Seaded salvestatud!", clickSound: "Klikiheli", typingSound: "Trükkimisheli" },
+      lv: { welcome: "Laipni lūdzam!", description: "Noklikšķiniet uz zobrata ikonas, lai atvērtu iestatījumus.", settingsTitle: "Iestatījumi", openSettings: "Atvērt Iestatījumus", closeSettings: "Aizvērt Iestatījumus", appearance: "Izskats", darkMode: "Tumšais režīms", textSize: "Teksta lielums", font: "Fonts", language: "Valoda", languageLabel: "Valoda", preferences: "Preferences", notifications: "Paziņojumi", autoSave: "Automātiska saglabāšana", soundEffects: "Skaņas efekti", saveSettings: "Saglabāt", typingTest: "Rakstīšanas skaņas tests", typeToTest: "Rakstiet šeit, lai testētu...", savedMessage: "Iestatījumi saglabāti!", clickSound: "Klikšķa skaņa", typingSound: "Rakstīšanas skaņa" },
+      fa: { welcome: "خوش آمدید!", description: "برای باز کردن تنظیمات، روی نماد چرخ دنده کلیک کنید.", settingsTitle: "تنظیمات", openSettings: "باز کردن تنظیمات", closeSettings: "بستن تنظیمات", appearance: "ظاهر", darkMode: "حالت تاریک", textSize: "اندازه متن", font: "فونت", language: "زبان", languageLabel: "زبان", preferences: "ترجیحات", notifications: "اعلان‌ها", autoSave: "ذخیره خودکار", soundEffects: "جلوه‌های صوتی", saveSettings: "ذخیره", typingTest: "تست صدای تایپ", typeToTest: "برای تست اینجا تایپ کنید...", savedMessage: "تنظیمات ذخیره شد!", clickSound: "صدای کلیک", typingSound: "صدای تایپ" },
+      bn: { welcome: "স্বাগতম!", description: "সেটিংস খুলতে গিয়ার আইকনে ক্লিক করুন।", settingsTitle: "সেটিংস", openSettings: "সেটিংস খুলুন", closeSettings: "সেটিংস বন্ধ করুন", appearance: "চেহারা", darkMode: "ডার্ক মোড", textSize: "লেখার আকার", font: "ফন্ট", language: "ভাষা", languageLabel: "ভাষা", preferences: "পছন্দসমূহ", notifications: "বিজ্ঞপ্তি", autoSave: "স্বয়ংক্রিয় সংরক্ষণ", soundEffects: "শব্দ প্রভাব", saveSettings: "সংরক্ষণ", typingTest: "টাইপিং শব্দ পরীক্ষা", typeToTest: "পরীক্ষার জন্য এখানে টাইপ করুন...", savedMessage: "সেটিংস সংরক্ষিত!", clickSound: "ক্লিক শব্দ", typingSound: "টাইপিং শব্দ" },
+      gu: { welcome: "સ્વાગત છે!", description: "સેટિંગ્સ ખોલવા માટે ગિયર આઇકોન પર ક્લિક કરો.", settingsTitle: "સેટિંગ્સ", openSettings: "સેટિંગ્સ ખોલો", closeSettings: "સેટિંગ્સ બંધ કરો", appearance: "દેખાવ", darkMode: "ડાર્ક મોડ", textSize: "ટેક્સ્ટનું કદ", font: "ફોન્ટ", language: "ભાષા", languageLabel: "ભાષા", preferences: "પસંદગીઓ", notifications: "સૂચનાઓ", autoSave: "આપોઆપ સાચવો", soundEffects: "ધ્વનિ અસરો", saveSettings: "સાચવો", typingTest: "ટાઇપિંગ અવાજ પરીક્ષણ", typeToTest: "પરીક્ષણ માટે અહીં ટાઇપ કરો...", savedMessage: "સેટિંગ્સ સાચવવામાં આવી!", clickSound: "ક્લિક અવાજ", typingSound: "ટાઇપિંગ અવાજ" },
+      ta: { welcome: "வருக!", description: "அமைப்புகளைத் திறக்க கியர் ஐகானைக் கிளிக் செய்க.", settingsTitle: "அமைப்புகள்", openSettings: "அமைப்புகளைத் திற", closeSettings: "அமைப்புகளை மூடு", appearance: "தோற்றம்", darkMode: "இருண்ட பயன்முறை", textSize: "உரை அளவு", font: "எழுத்துரு", language: "மொழி", languageLabel: "மொழி", preferences: "விருப்பத்தேர்வுகள்", notifications: "அறிவிப்புகள்", autoSave: "தானியங்கு சேமிப்பு", soundEffects: "ஒலி விளைவுகள்", saveSettings: "சேமி", typingTest: "தட்டச்சு ஒலி சோதனை", typeToTest: "சோதனை செய்ய இங்கே தட்டச்சு செய்க...", savedMessage: "அமைப்புகள் சேமிக்கப்பட்டன!", clickSound: "கிளிக் ஒலி", typingSound: "தட்டச்சு ஒலி" },
+      te: { welcome: "స్వాగతం!", description: "సెట్టింగ్‌లను తెరవడానికి గేర్ చిహ్నంపై క్లిక్ చేయండి.", settingsTitle: "సెట్టింగ్‌లు", openSettings: "సెట్టింగ్‌లను తెరవండి", closeSettings: "సెట్టింగ్‌లను మూసివేయండి", appearance: "స్వరూపం", darkMode: "డార్క్ మోడ్", textSize: "వచన పరిమాణం", font: "ఫాంట్", language: "భాష", languageLabel: "భాష", preferences: "ప్రాధాన్యతలు", notifications: "ప్రకటనలు", autoSave: "ఆటో-సేవ్", soundEffects: "ధ్వని ప్రభావాలు", saveSettings: "సేవ్ చేయి", typingTest: "టైపింగ్ సౌండ్ టెస్ట్", typeToTest: "పరీక్షించడానికి ఇక్కడ టైప్ చేయండి...", savedMessage: "సెట్టింగ్‌లు సేవ్ చేయబడ్డాయి!", clickSound: "క్లిక్ సౌండ్", typingSound: "టైపింగ్ సౌండ్" },
+      kn: { welcome: "ಸ್ವಾಗತ!", description: "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಲು ಗೇರ್ ಐಕಾನ್ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ.", settingsTitle: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", openSettings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ", closeSettings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಮುಚ್ಚಿ", appearance: "தோற்றம்", darkMode: "ಡಾರ್ಕ್ ಮೋಡ್", textSize: "ಪಠ್ಯದ ಗಾತ್ರ", font: "ಫಾಂಟ್", language: "ಭಾಷೆ", languageLabel: "ಭಾಷೆ", preferences: "ಆದ್ಯತೆಗಳು", notifications: "ಅಧಿಸೂಚನೆಗಳು", autoSave: "ಸ್ವಯಂ ಉಳಿಸು", soundEffects: "ಧ್ವನಿ ಪರಿಣಾಮಗಳು", saveSettings: "ಉಳಿಸು", typingTest: "ಟೈಪಿಂಗ್ ಧ್ವನಿ ಪರೀಕ್ಷೆ", typeToTest: "ಪರೀಕ್ಷಿಸಲು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ...", savedMessage: "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ!", clickSound: "ಕ್ಲಿಕ್ ಧ್ವನಿ", typingSound: "ಟೈಪಿಂಗ್ ಧ್ವನಿ" },
+      mr: { welcome: "स्वागत आहे!", description: "सेटिंग्ज उघडण्यासाठी गीअर आयकॉनवर क्लिक करा.", settingsTitle: "सेटिंग्ज", openSettings: "सेटिंग्ज उघडा", closeSettings: "सेटिंग्ज बंद करा", appearance: "स्वरूप", darkMode: "डार्क मोड", textSize: "मजकूर आकार", font: "फॉन्ट", language: "भाषा", languageLabel: "भाषा", preferences: "प्राधान्ये", notifications: "सूचना", autoSave: "स्वयं-जतन", soundEffects: "ध्वनी प्रभाव", saveSettings: "जतन करा", typingTest: "टायपिंग ध्वनी चाचणी", typeToTest: "चाचणीसाठी येथे टाइप करा...", savedMessage: "सेटिंग्ज जतन केल्या!", clickSound: "क्लिक ध्वनी", typingSound: "टायपिंग ध्वनी" },
+      ur: { welcome: "خوش آمدید!", description: "ترتیبات کھولنے کے لیے گیئر آئیکن پر کلک کریں۔", settingsTitle: "ترتیبات", openSettings: "ترتیبات کھولیں", closeSettings: "ترتیبات بند کریں", appearance: "ظاہری شکل", darkMode: "ڈارک موڈ", textSize: "متن کا سائز", font: "فونٹ", language: "زبان", languageLabel: "زبان", preferences: "ترجیحات", notifications: "اطلاعات", autoSave: "خودکار محفوظ کریں", soundEffects: "صوتی اثرات", saveSettings: "محفوظ کریں", typingTest: "ٹائپنگ ساؤنڈ ٹیسٹ", typeToTest: "جانچ کے لیے یہاں ٹائپ کریں...", savedMessage: "ترتیبات محفوظ ہو گئیں!", clickSound: "کلک ساؤنڈ", typingSound: "ٹائپنگ ساؤنڈ" },
+      af: { welcome: "Welkom!", description: "Klik op die rat-ikoon om instellings oop te maak.", settingsTitle: "Instellings", openSettings: "Maak Instellings oop", closeSettings: "Maak Instellings toe", appearance: "Voorkoms", darkMode: "Donker modus", textSize: "Teksgrootte", font: "Font", language: "Taal", languageLabel: "Taal", preferences: "Voorkeure", notifications: "Kennisgewings", autoSave: "Stoor outomaties", soundEffects: "Klankeffekte", saveSettings: "Stoor", typingTest: "Tikklanktoets", typeToTest: "Tik hier om te toets...", savedMessage: "Instellings gestoor!", clickSound: "Klikklank", typingSound: "Tikklank" },
+      sq: { welcome: "Mirë se vini!", description: "Klikoni ikonën e ingranazhit për të hapur cilësimet.", settingsTitle: "Cilësimet", openSettings: "Hap Cilësimet", closeSettings: "Mbyll Cilësimet", appearance: "Pamja", darkMode: "Modaliteti i errët", textSize: "Madhësia e tekstit", font: "Shkrimi", language: "Gjuha", languageLabel: "Gjuha", preferences: "Preferencat", notifications: "Njoftimet", autoSave: "Ruajtje automatike", soundEffects: "Efektet zanore", saveSettings: "Ruaj", typingTest: "Testi i zërit të shtypjes", typeToTest: "Shtypni këtu për të testuar...", savedMessage: "Cilësimet u ruajtën!", clickSound: "Zëri i klikimit", typingSound: "Zëri i shtypjes" },
+      hy: { welcome: "Բարի գալուստ:", description: "Կտտացրեք փոխանցման պատկերակին՝ կարգավորումները բացելու համար:", settingsTitle: "Կարգավորումներ", openSettings: "Բացել Կարգավորումները", closeSettings: "Փակել Կարգավորումները", appearance: "Արտաքին տեսք", darkMode: "Մութ ռեժիմ", textSize: "Տեքստի չափը", font: "Տառատեսակ", language: "Լեզու", languageLabel: "Լեզու", preferences: "Նախապատվություններ", notifications: "Ծանուցումներ", autoSave: "Ավտոմատ պահպանում", soundEffects: "Ձայնային էֆեկտներ", saveSettings: "Պահպանել", typingTest: "Մուտքագրման ձայնի թեստ", typeToTest: "Թեստավորման համար մուտքագրեք այստեղ...", savedMessage: "Կարգավորումները պահպանված են:", clickSound: "Կտտոցի ձայն", typingSound: "Մուտքագրման ձայն" },
+      az: { welcome: "Xoş gəlmisiniz!", description: "Parametrləri açmaq üçün dişli çarx işarəsinə klikləyin.", settingsTitle: "Parametrlər", openSettings: "Parametrləri Aç", closeSettings: "Parametrləri Bağla", appearance: "Görünüş", darkMode: "Qaranlıq rejim", textSize: "Mətn ölçüsü", font: "Şrift", language: "Dil", languageLabel: "Dil", preferences: "Üstünlüklər", notifications: "Bildirişlər", autoSave: "Avtomatik yadda saxla", soundEffects: "Səs effektləri", saveSettings: "Yadda saxla", typingTest: "Yazı səsi testi", typeToTest: "Test etmək üçün buraya yazın...", savedMessage: "Parametrlər yadda saxlandı!", clickSound: "Klik səsi", typingSound: "Yazı səsi" },
+      eu: { welcome: "Ongi etorri!", description: "Egin klik engranajearen ikonoan ezarpenak irekitzeko.", settingsTitle: "Ezarpenak", openSettings: "Ireki Ezarpenak", closeSettings: "Itxi Ezarpenak", appearance: "Itxura", darkMode: "Modu iluna", textSize: "Testuaren tamaina", font: "Letra-tipoa", language: "Hizkuntza", languageLabel: "Hizkuntza", preferences: "Lehentasunak", notifications: "Jakinarazpenak", autoSave: "Automatikoki gorde", soundEffects: "Soinu-efektuak", saveSettings: "Gorde", typingTest: "Idazketa-soinuaren proba", typeToTest: "Idatzi hemen probatzeko...", savedMessage: "Ezarpenak gordeta!", clickSound: "Klik-soinua", typingSound: "Idazketa-soinua" },
+      be: { welcome: "Сардэчна запрашаем!", description: "Націсніце на значок шасцярэнькі, каб адкрыць налады.", settingsTitle: "Налады", openSettings: "Адкрыць Налады", closeSettings: "Закрыць Налады", appearance: "Знешні выгляд", darkMode: "Цёмны рэжым", textSize: "Памер тэксту", font: "Шрыфт", language: "Мова", languageLabel: "Мова", preferences: "Параметры", notifications: "Апавяшчэнні", autoSave: "Аўтазахаванне", soundEffects: "Гукавыя эфекты", saveSettings: "Захаваць", typingTest: "Тэст гуку набору тэксту", typeToTest: "Друкуйце тут для тэставання...", savedMessage: "Налады захаваны!", clickSound: "Гук пстрычкі", typingSound: "Гук набору" },
+      bs: { welcome: "Dobrodošli!", description: "Kliknite na ikonu zupčanika da otvorite postavke.", settingsTitle: "Postavke", openSettings: "Otvori Postavke", closeSettings: "Zatvori Postavke", appearance: "Izgled", darkMode: "Tamni način", textSize: "Veličina teksta", font: "Font", language: "Jezik", languageLabel: "Jezik", preferences: "Preference", notifications: "Obavijesti", autoSave: "Automatsko spremanje", soundEffects: "Zvučni efekti", saveSettings: "Spremi", typingTest: "Test zvuka kucanja", typeToTest: "Kucajte ovdje za test...", savedMessage: "Postavke spremljene!", clickSound: "Zvuk klika", typingSound: "Zvuk kucanja" },
+      ca: { welcome: "Benvingut!", description: "Feu clic a la icona de l'engranatge per obrir la configuració.", settingsTitle: "Configuració", openSettings: "Obre la Configuració", closeSettings: "Tanca la Configuració", appearance: "Aparença", darkMode: "Mode fosc", textSize: "Mida del text", font: "Font", language: "Idioma", languageLabel: "Idioma", preferences: "Preferències", notifications: "Notificacions", autoSave: "Desa automàticament", soundEffects: "Efectes de so", saveSettings: "Desa", typingTest: "Prova de so de mecanografia", typeToTest: "Escriviu aquí per provar...", savedMessage: "Configuració desada!", clickSound: "So de clic", typingSound: "So de mecanografia" },
+      hr: { welcome: "Dobrodošli!", description: "Kliknite na ikonu zupčanika za otvaranje postavki.", settingsTitle: "Postavke", openSettings: "Otvori Postavke", closeSettings: "Zatvori Postavke", appearance: "Izgled", darkMode: "Tamni način", textSize: "Veličina teksta", font: "Font", language: "Jezik", languageLabel: "Jezik", preferences: "Preferencije", notifications: "Obavijesti", autoSave: "Automatsko spremanje", soundEffects: "Zvučni efekti", saveSettings: "Spremi", typingTest: "Test zvuka tipkanja", typeToTest: "Tipkajte ovdje za test...", savedMessage: "Postavke spremljene!", clickSound: "Zvuk klika", typingSound: "Zvuk tipkanja" },
+      is: { welcome: "Velkomin!", description: "Smelltu á gír-táknið til að opna stillingar.", settingsTitle: "Stillingar", openSettings: "Opna Stillingar", closeSettings: "Loka Stillingum", appearance: "Útlit", darkMode: "Dökk stilling", textSize: "Leturstærð", font: "Leturgerð", language: "Tungumál", languageLabel: "Tungumál", preferences: "Valmöguleikar", notifications: "Tilkynningar", autoSave: "Vista sjálfkrafa", soundEffects: "Hljóðbrellur", saveSettings: "Vista", typingTest: "Próf á innsláttarhljóði", typeToTest: "Sláðu inn hér til að prófa...", savedMessage: "Stillingar vistaðar!", clickSound: "Smellihljóð", typingSound: "Innsláttarhljóð" },
+      ka: { welcome: "კეთილი იყოს თქვენი მობრძანება!", description: "დააჭირეთ გადაცემათა კოლოფის ხატულას პარამეტრების გასახსნელად.", settingsTitle: "პარამეტრები", openSettings: "პარამეტრების გახსნა", closeSettings: "პარამეტრების დახურვა", appearance: "გარეგნობა", darkMode: "ბნელი რეჟიმი", textSize: "ტექსტის ზომა", font: "შრიფტი", language: "ენა", languageLabel: "ენა", preferences: "უპირატესობები", notifications: "შეტყობინებები", autoSave: "ავტომატური შენახვა", soundEffects: "ხმოვანი ეფექტები", saveSettings: "შენახვა", typingTest: "აკრეფის ხმის ტესტი", typeToTest: "ტესტირებისთვის აკრიფეთ აქ...", savedMessage: "პარამეტრები შენახულია!", clickSound: "დაწკაპუნების ხმა", typingSound: "აკრეფის ხმა" },
+      km: { welcome: "សូម​ស្វាគមន៍!", description: "ចុច​រូប​ស្ពឺ​để​បើក​ការ​កំណត់។", settingsTitle: "ការ​កំណត់", openSettings: "បើក​ការ​កំណត់", closeSettings: "បិទ​ការ​កំណត់", appearance: "រូបរាង", darkMode: "មុខងារ​ងងឹត", textSize: "ទំហំ​អក្សរ", font: "ពុម្ព​អਕ្សរ", language: "ភាសា", languageLabel: "ភាសា", preferences: "ចំណូល​ចិត្ត", notifications: "ការ​ជូន​ដំណឹង", autoSave: "រក្សា​ទុក​ដោយ​ស្វ័យប្រវត្តិ", soundEffects: "បែបផែន​សំឡេង", saveSettings: "រក្សាទុក", typingTest: "តេស្ត​សំឡេង​វាយ​អក្សរ", typeToTest: "វាយ​នៅ​ទីនេះ​để​តេស្ត...", savedMessage: "ការ​កំណត់​ត្រូវ​បាន​រក្សា​ទុក!", clickSound: "សំឡេង​ចុច", typingSound: "សំឡេង​វាយ​អក្សរ" },
+      lo: { welcome: "ຍິນດີຕ້ອນຮັບ!", description: "ຄລິກທີ່ໄອຄອນເກຍເພື່ອເປີດການຕັ້ງຄ່າ.", settingsTitle: "ການຕັ້ງຄ່າ", openSettings: "ເປີດການຕັ້ງຄ່າ", closeSettings: "ປິດການຕັ້ງຄ່າ", appearance: "ຮູບລັກ", darkMode: "ໂໝດມືດ", textSize: "ຂະໜາດຕົວໜັງສື", font: "ຟອນ", language: "ພາສາ", languageLabel: "ພາສາ", preferences: "ຄວາມມັກ", notifications: "ການແຈ້ງເຕືອນ", autoSave: "ບັນທຶກອັດຕະໂນມັດ", soundEffects: "ເອັບເຟັກສຽງ", saveSettings: "ບັນທຶກ", typingTest: "ທົດສອບສຽງພິມ", typeToTest: "ພິມທີ່ນີ້ເພື່ອທົດສອບ...", savedMessage: "ບັນທຶກການຕັ້ງຄ່າແລ້ວ!", clickSound: "ສຽງຄລິກ", typingSound: "ສຽງພິມ" },
+      mk: { welcome: "Добредојдовте!", description: "Кликнете на иконата за менувач за да ги отворите поставките.", settingsTitle: "Поставки", openSettings: "Отвори Поставки", closeSettings: "Затвори Поставки", appearance: "Изглед", darkMode: "Темен режим", textSize: "Големина на текст", font: "Фонт", language: "Јазик", languageLabel: "Јазик", preferences: "Преференции", notifications: "Известувања", autoSave: "Автоматско зачувување", soundEffects: "Звучни ефекти", saveSettings: "Зачувај", typingTest: "Тест на звук на пишување", typeToTest: "Пишувајте тука за тест...", savedMessage: "Поставките се зачувани!", clickSound: "Звук на клик", typingSound: "Звук на пишување" },
+      mn: { welcome: "Тавтай морилно уу!", description: "Тохиргоог нээхийн тулд араа дүрс дээр дарна уу.", settingsTitle: "Тохиргоо", openSettings: "Тохиргоог нээх", closeSettings: "Тохиргоог хаах", appearance: "Гадаад байдал", darkMode: "Харанхуй горим", textSize: "Текстийн хэмжээ", font: "Фонт", language: "Хэл", languageLabel: "Хэл", preferences: "Тохируулга", notifications: "Мэдэгдэл", autoSave: "Автомат хадгалалт", soundEffects: "Дууны эффект", saveSettings: "Хадгалах", typingTest: "Бичих дууны тест", typeToTest: "Туршихын тулд энд бичнэ үү...", savedMessage: "Тохиргоо хадгалагдлаа!", clickSound: "Товших чимээ", typingSound: "Бичих чимээ" },
+      ne: { welcome: "स्वागत छ!", description: "सेटिङहरू खोल्न गियर आइकनमा क्लिक गर्नुहोस्।", settingsTitle: "सेटिङहरू", openSettings: "सेटिङहरू खोल्नुहोस्", closeSettings: "सेटिङहरू बन्द गर्नुहोस्", appearance: "रूप", darkMode: "डार्क मोड", textSize: "पाठ आकार", font: "फन्ट", language: "भाषा", languageLabel: "भाषा", preferences: "प्राथमिकताहरू", notifications: "सूचनाहरू", autoSave: "स्वत: बचत", soundEffects: "ध्वनि प्रभावहरू", saveSettings: "बचत गर्नुहोस्", typingTest: "टाइपिङ ध्वनि परीक्षण", typeToTest: "परीक्षण गर्न यहाँ टाइप गर्नुहोस्...", savedMessage: "सेटिङहरू बचत गरियो!", clickSound: "क्लिक ध्वनि", typingSound: "टाइपिంగ్ ध्वनि" },
+      sr: { welcome: "Добродошли!", description: "Кликните на икону зупчаника да бисте отворили подешавања.", settingsTitle: "Подешавања", openSettings: "Отвори Подешавања", closeSettings: "Затвори Подешавања", appearance: "Изглед", darkMode: "Тамни режим", textSize: "Величина текста", font: "Фонт", language: "Језик", languageLabel: "Језик", preferences: "Преференце", notifications: "Обавештења", autoSave: "Аутоматско чување", soundEffects: "Звучни ефекти", saveSettings: "Сачувај", typingTest: "Тест звука куцања", typeToTest: "Куцајте овде за тест...", savedMessage: "Подешавања сачувана!", clickSound: "Звук клика", typingSound: "Звук куцања" },
+      si: { welcome: "සාදරයෙන් පිළිගනිමු!", description: "සැකසුම් විවෘත කිරීමට ගියර් නිරූපකය ක්ලික් කරන්න.", settingsTitle: "සැකසුම්", openSettings: "සැකසුම් විවෘת කරන්න", closeSettings: "සැකසුම් වසන්න", appearance: "පෙනුම", darkMode: "අඳුරු ප්‍රකාරය", textSize: "පෙළ ප්‍රමාණය", font: "අකුරු", language: "භାෂාව", languageLabel: "භାෂාව", preferences: "подобання", notifications: "දැනුම්දීම්", autoSave: "ස්වයංක්‍රීයව සුරකින්න", soundEffects: "ශබ්ද ප්‍රයෝග", saveSettings: "සුරකින්න", typingTest: "ටයිප් කිරීමේ ශබ්ද පරීක්ෂණය", typeToTest: "පරීක්ෂා කිරීමට මෙතැන ටයිප් කරන්න...", savedMessage: "සැකසුම් සුරකින ලදි!", clickSound: "ක්ලික් ශබ්දය", typingSound: "ਟਾਈಪ್ කිරීමේ ශබ්දය" },
+      sw: { welcome: "Karibu!", description: "Bofya ikoni ya gia ili kufungua mipangilio.", settingsTitle: "Mipangilio", openSettings: "Fungua Mipangilio", closeSettings: "Funga Mipangilio", appearance: "Mwonekano", darkMode: "Hali ya Giza", textSize: "Ukubwa wa Maandishi", font: "Fonti", language: "Lugha", languageLabel: "Lugha", preferences: "Mapendeleo", notifications: "Arifa", autoSave: "Hifadhi Kiotomatiki", soundEffects: "Athari za Sauti", saveSettings: "Hifadhi", typingTest: "Jaribio la Sauti ya Kuandika", typeToTest: "Andika hapa ili ujaribu...", savedMessage: "Mipangilio imehifadhiwa!", clickSound: "Sauti ya Kubofya", typingSound: "Sauti ya Kuandika" },
+      uz: { welcome: "Xush kelibsiz!", description: "Sozlamalarni ochish uchun tishli g'ildirak belgisini bosing.", settingsTitle: "Sozlamalar", openSettings: "Sozlamalarni Ochish", closeSettings: "Sozlamalarni Yopish", appearance: "Ko'rinish", darkMode: "Qorong'u rejim", textSize: "Matn hajmi", font: "Shrift", language: "Til", languageLabel: "Til", preferences: "Afzalliklar", notifications: "Bildirishnomalar", autoSave: "Avtomatik saqlash", soundEffects: "Ovoz effektlari", saveSettings: "Saqlash", typingTest: "Yozish ovozi sinovi", typeToTest: "Sinov uchun shu yerga yozing...", savedMessage: "Sozlamalar saqlandi!", clickSound: "Chertish ovozi", typingSound: "Yozish ovozi" },
+      zu: { welcome: "Siyakwamukela!", description: "Chofoza isithonjana segiya ukuze uvule izilungiselelo.", settingsTitle: "Izilungiselelo", openSettings: "Vula Izilungiselelo", closeSettings: "Vala Izilungiselelo", appearance: "Ukubukeka", darkMode: "Imodi emnyama", textSize: "Usayizi wombhalo", font: "Ifonti", language: "Ulimi", languageLabel: "Ulimi", preferences: "Okuthandwayo", notifications: "Izaziso", autoSave: "Londoloza ngokuzenzakalela", soundEffects: "Imisindo", saveSettings: "Londoloza", typingTest: "Ukuhlolwa komsindo wokuthayipha", typeToTest: "Thayipha lapha ukuze uhlole...", savedMessage: "Izilungiselelo zilondoloziwe!", clickSound: "Umsindo wokuchofoza", typingSound: "Umsindo wokuthayipha" }
+  };
+
+        const maybePlay = (sound) => {
+            if (uiSettings.soundEffects && sound && sound.src) {
+                sound.currentTime = 0;
+                sound.play().catch(e => console.warn("Audio playback failed.", e));
+            }
+        };
+        
+        const showToast = (message, isError = false) => {
+            toast.textContent = message;
+            toast.className = 'toast show';
+            if (isError) toast.classList.add('error');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+            if (!isError) maybePlay(UI_SOUNDS.save);
+        };
+
+        const updatePfp = (src) => {
+            const pfpElements = qa('#profilePicture, #modalProfilePicture');
+            const placeholderElements = qa('#pfpPlaceholder, #modalPfpPlaceholder');
+            if (src) {
+                pfpElements.forEach(el => { el.src = src; el.style.display = 'block'; });
+                placeholderElements.forEach(el => { el.style.display = 'none'; });
+                savePfpToHistory(src);
+            } else {
+                pfpElements.forEach(el => { el.src = ''; el.style.display = 'none'; });
+                placeholderElements.forEach(el => { el.style.display = 'flex'; });
+            }
+        };
+
+        const savePfpToHistory = (src) => {
+            if (!src) return;
+            let history = JSON.parse(localStorage.getItem(PFP_HISTORY_KEY)) || [];
+            history = history.filter(item => item !== src);
+            history.unshift(src);
+            history = history.slice(0, MAX_PFP_HISTORY);
+            localStorage.setItem(PFP_HISTORY_KEY, JSON.stringify(history));
+            renderPfpHistory();
+        };
+
+        const renderPfpHistory = () => {
+            const history = JSON.parse(localStorage.getItem(PFP_HISTORY_KEY)) || [];
+            pfpHistoryGrid.innerHTML = '';
+            pfpHistoryContainer.style.display = history.length > 0 ? 'block' : 'none';
+            history.forEach(src => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = 'Previously used photo';
+                img.addEventListener('click', () => { updatePfp(src); pfpModal.classList.remove('show'); });
+                pfpHistoryGrid.appendChild(img);
+            });
+        };
+
+        const renderInterests = () => {
+            const container = q('#interestsContainer');
+            container.innerHTML = '';
+            currentInterests.forEach((interest, index) => {
+                const tag = document.createElement('span');
+                tag.className = 'tag';
+                tag.textContent = interest;
+                const removeBtn = document.createElement('span');
+                removeBtn.className = 'remove-tag';
+                removeBtn.innerHTML = '&times;';
+                removeBtn.onclick = () => { currentInterests.splice(index, 1); renderInterests(); };
+                tag.appendChild(removeBtn);
+                container.appendChild(tag);
+            });
+        };
+
+        const isProfane = (text) => !text ? false : BANNED_WORDS.some(word => new RegExp(`\\b${word}\\b`, 'i').test(text.toLowerCase()));
+
+        const saveProfile = () => {
+            const fieldsToCheck = [q('#username').value, q('#aboutMe').value, q('#bio').value, q('#location').value, ...currentInterests];
+            if (fieldsToCheck.some(isProfane)) {
+                showToast(TRANSLATIONS[uiSettings.language]?.inappropriateLang || TRANSLATIONS.en.inappropriateLang, true);
+                return;
+            }
+            const profileData = { pfp: q('#profilePicture').src, username: q('#username').value, followers: q('#followersCount').textContent, following: q('#followingCount').textContent, friends: q('#friendsCount').textContent, aboutMe: q('#aboutMe').value, pronouns: q('#pronouns').value, bio: q('#bio').value, location: q('#location').value, twitter: q('#twitter').value, github: q('#github').value, instagram: q('#instagram').value, discord: q('#discord').value, facebook: q('#facebook').value, youtube: q('#youtube').value, website: q('#website').value, interests: currentInterests };
+            localStorage.setItem('userProfile', JSON.stringify(profileData));
+            loadProfile();
+            editProfileModal.classList.remove('show');
+            showToast(TRANSLATIONS[uiSettings.language]?.profileSaved || TRANSLATIONS.en.profileSaved);
+        };
+
+        const loadProfile = () => {
+            const profileData = JSON.parse(localStorage.getItem('userProfile'));
+            if (!profileData) { renderPfpHistory(); return; };
+            updatePfp(profileData.pfp);
+            renderPfpHistory();
+
+            q('#followersCount').textContent = profileData.followers || '0';
+            q('#followingCount').textContent = profileData.following || '0';
+            q('#friendsCount').textContent = profileData.friends || '0';
+
+            q('#displayUsername').textContent = profileData.username || 'Username';
+            q('#displayAboutMe').textContent = profileData.aboutMe || '';
+            q('#aboutMeDisplayContainer').style.display = profileData.aboutMe ? 'block' : 'none';
+            q('#displayBio').textContent = profileData.bio || '';
+            q('#displayPronouns').textContent = profileData.pronouns || '';
+            q('#displayLocation').textContent = profileData.location ? `📍 ${profileData.location}` : '';
+            q('#bioSection').style.display = (profileData.bio || profileData.pronouns || profileData.location) ? 'block' : 'none';
+            
+            const connections = { github: { v: profileData.github, b: 'https://github.com/', i: 'fab fa-github' }, twitter: { v: profileData.twitter, b: 'https://twitter.com/', i: 'fab fa-twitter' }, instagram: { v: profileData.instagram, b: 'https://instagram.com/', i: 'fab fa-instagram' }, facebook: { v: profileData.facebook, b: 'https://facebook.com/', i: 'fab fa-facebook' }, youtube: { v: profileData.youtube, b: 'https://youtube.com/', i: 'fab fa-youtube' }, discord: { v: profileData.discord, i: 'fab fa-discord', n: true }, website: { v: profileData.website, b: 'https://', i: 'fas fa-globe' } };
+            const connectionsList = q('#displayConnections');
+            connectionsList.innerHTML = '';
+            let hasConnections = Object.values(connections).some(c => c.v);
+            if (hasConnections) {
+                for (const k in connections) {
+                    if (connections[k].v) {
+                        if (connections[k].n) connectionsList.innerHTML += `<div class="connection-link"><i class="${connections[k].i}"></i> <span>${connections[k].v}</span></div>`;
+                        else {
+                            const url = (k === 'website' && !connections[k].v.startsWith('http')) ? `${connections[k].b}${connections[k].v}` : `${connections[k].b}${connections[k].v}`;
+                            connectionsList.innerHTML += `<a class="connection-link" href="${url}" target="_blank" rel="noopener noreferrer"><i class="${connections[k].i}"></i></a>`;
+                        }
+                    }
+                }
+            }
+            q('#connectionsSection').style.display = hasConnections ? 'block' : 'none';
+
+            const displayInterests = q('#displayInterests');
+            displayInterests.innerHTML = '';
+            if (profileData.interests?.length > 0) {
+                q('#interestsSection').style.display = 'block';
+                profileData.interests.forEach(i => { displayInterests.innerHTML += `<span class="interest-tag">${i}</span>`; });
+            } else {
+                q('#interestsSection').style.display = 'none';
+            }
+
+            q('#username').value = profileData.username || '';
+            q('#aboutMe').value = profileData.aboutMe || '';
+            q('#pronouns').value = profileData.pronouns || '';
+            q('#bio').value = profileData.bio || '';
+            q('#location').value = profileData.location || '';
+            for (const key in connections) { if (q(`#${key}`)) q(`#${key}`).value = connections[key].v || ''; }
+            currentInterests = profileData.interests || [];
+            renderInterests();
+        };
+        
+        const translatePage = (langCode = "en") => {
+            const dict = TRANSLATIONS[langCode] || TRANSLATIONS.en;
+            qa("[data-i18n]").forEach(el => el.textContent = dict[el.getAttribute("data-i18n")] || el.textContent);
+            qa("[data-i18n-title]").forEach(el => el.setAttribute('title', dict[el.getAttribute("data-i18n-title")] || el.title));
+            qa("[data-i18n-placeholder]").forEach(el => el.setAttribute('placeholder', dict[el.getAttribute("data-i18n-placeholder")] || el.placeholder));
+        };
+        
+        const applySettings = (settings) => {
+            uiSettings = settings;
+            document.documentElement.classList.toggle('dark-theme', settings.theme === 'dark');
+            document.documentElement.style.fontFamily = settings.font;
+            document.documentElement.style.fontSize = `${settings.textSize}px`;
+            activeSounds.click.src = settings.clickSound;
+            activeSounds.typing.src = settings.typingSound;
+            translatePage(settings.language);
+        };
+
+        const loadAndApplySettings = () => {
+            const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || { theme: 'light', font: "'Poppins', sans-serif", textSize: '16', language: 'en', soundEffects: true, clickSound: 'Sounds/Default-Click.mp3', typingSound: 'Sounds/Default-Key.mp3' };
+            applySettings(settings);
+        };
+
+        window.addEventListener('storage', (e) => { if (e.key === SETTINGS_KEY) loadAndApplySettings(); });
+
+        document.body.addEventListener('click', (e) => {
+            const customSoundElements = '#openModalBtn, #saveBtn';
+            if (e.target.closest(customSoundElements)) return;
+            
+            const interactiveElements = 'a, button, label, select, .pfp-options li, .remove-tag, .pfp-image-grid img, .close-btn, .bubble';
+            if (e.target.closest(interactiveElements)) maybePlay(activeSounds.click);
+        });
+        
+        document.addEventListener("keydown", (ev) => {
+          if (ev.target.matches('input[type="text"], textarea')) {
+            const skipKeys = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab", "Escape"]);
+            if (!skipKeys.has(ev.key)) maybePlay(activeSounds.typing);
+          }
+        });
+
+        openModalBtn.addEventListener('click', () => { editProfileModal.classList.add('show'); maybePlay(UI_SOUNDS.toggle); });
+        closeModalBtn.addEventListener('click', () => editProfileModal.classList.remove('show'));
+        window.addEventListener('click', (e) => {
+            if (e.target === editProfileModal) editProfileModal.classList.remove('show');
+            if (e.target === pfpModal) pfpModal.classList.remove('show');
+        });
+        profileForm.addEventListener('submit', (e) => { e.preventDefault(); saveProfile(); });
+
+        const openPfpModal = () => pfpModal.classList.add('show');
+        [pfpContainer, pfpEditBtn, modalPfpTrigger].forEach(el => el.addEventListener('click', openPfpModal));
+        closePfpModalBtn.addEventListener('click', () => pfpModal.classList.remove('show'));
+        uploadPfpBtn.addEventListener('click', () => pfpInput.click());
+        pfpInput.addEventListener('change', (e) => {
+            if (e.target.files?.[0]) {
+                const reader = new FileReader();
+                reader.onload = (event) => updatePfp(event.target.result);
+                reader.readAsDataURL(e.target.files[0]);
+                pfpModal.classList.remove('show');
+            }
+        });
+        webPfpBtn.addEventListener('click', () => window.open('https://unsplash.com/', '_blank'));
+        stockPhotosGrid.addEventListener('click', (e) => { if (e.target.tagName === 'IMG') { updatePfp(e.target.src); pfpModal.classList.remove('show'); } });
+        removePfpBtn.addEventListener('click', () => { updatePfp(null); pfpModal.classList.remove('show'); });
+
+        const interestInput = q('#interestInput');
+        interestInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && interestInput.value.trim()) {
+                e.preventDefault();
+                const newInterest = interestInput.value.trim();
+                if (isProfane(newInterest)) {
+                    showToast(TRANSLATIONS[uiSettings.language]?.inappropriateLang || TRANSLATIONS.en.inappropriateLang, true);
+                } else if (!currentInterests.includes(newInterest)) {
+                    currentInterests.push(newInterest);
+                    renderInterests();
+                }
+                interestInput.value = '';
+            }
+        });
+
+        qa('.bubble').forEach(bubble => {
+            bubble.addEventListener('mousedown', function(e) {
+                const rect = this.getBoundingClientRect();
+                const ripple = document.createElement('span');
+                ripple.className = 'ripple';
+                ripple.style.left = `${e.clientX - rect.left}px`;
+                ripple.style.top = `${e.clientY - rect.top}px`;
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        loadAndApplySettings();
+        loadProfile();
+        setTimeout(() => document.documentElement.classList.remove('no-transition'), 100);
+    });
+  </script>
+    <script src="/Global.js"></script>
+</body>
+</html>

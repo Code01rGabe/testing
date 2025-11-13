@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Settings Live Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 20px; }
+    label { display:block; margin:8px 0 4px; }
+    select,input { padding:6px; font-size:14px; }
+    .panel { max-width:520px; margin:0 auto; border:1px solid #ddd; padding:16px; border-radius:8px }
+    .preview { margin-top:16px; padding:12px; border-radius:6px; background:#f8f8f8 }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h2>Settings Live Test</h2>
+    <p>Open this page in two tabs. Change settings in one tab and click <strong>Save</strong> to see the other tab update immediately.</p>
+
+    <label for="theme">Theme</label>
+    <select id="theme">
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+
+    <label for="textSize">Root font size (px)</label>
+    <input id="textSize" type="number" min="10" max="48" value="16">
+
+    <label for="lang">Language</label>
+    <select id="lang">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+    </select>
+
+    <div style="margin-top:12px">
+      <button id="saveBtn">Save</button>
+      <button id="applyBtn">Apply (dispatch only)</button>
+    </div>
+
+    <div class="preview" id="preview">
+      <h3 data-i18n="welcome">Welcome!</h3>
+      <p data-i18n="description">Click the gear icon to open settings.</p>
+      <p><strong>Current root font-size:</strong> <span id="currentSize"></span></p>
+      <p><strong>Document direction:</strong> <span id="dir"></span></p>
+    </div>
+
+    <p style="margin-top:12px;font-size:13px;color:#666">Local storage key: <code>user_settings_v3</code></p>
+  </div>
+
+  <script src="/Global.js"></script>
+  <script>
+    // Initialize UI from localStorage
+    const KEY = 'user_settings_v3';
+    const theme = document.getElementById('theme');
+    const textSize = document.getElementById('textSize');
+    const lang = document.getElementById('lang');
+    const saveBtn = document.getElementById('saveBtn');
+    const applyBtn = document.getElementById('applyBtn');
+    const currentSize = document.getElementById('currentSize');
+    const dir = document.getElementById('dir');
+
+    function load() {
+      const raw = localStorage.getItem(KEY);
+      const s = raw ? JSON.parse(raw) : { theme: 'light', textSize: '16', language: 'en' };
+      theme.value = s.theme || 'light';
+      textSize.value = s.textSize || '16';
+      lang.value = s.language || 'en';
+      updatePreview();
+    }
+
+    function save(alsoDispatch=true) {
+      const settings = {
+        theme: theme.value,
+        textSize: textSize.value,
+        language: lang.value,
+        soundEffects: true
+      };
+      localStorage.setItem(KEY, JSON.stringify(settings));
+      // Dispatch same-tab event so Global.js will apply immediately in this tab
+      if (alsoDispatch) window.dispatchEvent(new CustomEvent('user_settings_v3_changed', { detail: settings }));
+    }
+
+    function updatePreview() {
+      currentSize.textContent = getComputedStyle(document.documentElement).fontSize;
+      dir.textContent = document.documentElement.dir || 'ltr';
+    }
+
+    saveBtn.addEventListener('click', function() { save(true); setTimeout(updatePreview, 50); });
+    applyBtn.addEventListener('click', function() { save(false); window.dispatchEvent(new CustomEvent('user_settings_v3_changed', { detail: JSON.parse(localStorage.getItem(KEY)) })); setTimeout(updatePreview,50); });
+
+    window.addEventListener('storage', function(){ setTimeout(updatePreview,50); });
+    window.addEventListener('user_settings_v3_changed', function(){ setTimeout(updatePreview,50); });
+
+    load();
+  </script>
+</body>
+</html>

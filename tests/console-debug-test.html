@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Settings Test - Console Debugging</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 20px;
+      padding: 20px;
+      background: #f5f5f5;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .test-section {
+      background: white;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    h1 { color: #333; }
+    h2 { color: #666; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+    button {
+      background: #0066cc;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+      font-size: 14px;
+    }
+    button:hover { background: #0052a3; }
+    input[type="text"], input[type="checkbox"], select {
+      padding: 8px;
+      margin: 5px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .console-output {
+      background: #1e1e1e;
+      color: #00ff00;
+      padding: 15px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      height: 200px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    .log-entry { margin: 2px 0; }
+    .warning { color: #ffaa00; }
+    .error { color: #ff4444; }
+    .success { color: #44ff44; }
+  </style>
+</head>
+<body>
+  <h1>🎵 Global Settings Test - Console Debugging</h1>
+  
+  <div class="test-section">
+    <h2>1. Event Listener Tests (Check Console Logs)</h2>
+    <p>
+      <strong>Instructions:</strong> Open DevTools (F12) and go to Console tab.
+      Each action below should produce console messages.
+    </p>
+    
+    <h3>Click Test</h3>
+    <button id="clickTestBtn">Click Me (Listen for "Click event triggered")</button>
+    
+    <h3>Typing Test</h3>
+    <input type="text" id="typingTestBox" placeholder="Type here (Listen for 'Typing event triggered')">
+    
+    <h3>Toggle Test</h3>
+    <label>
+      <input type="checkbox" id="toggleTestBox"> Toggle (Listen for "Toggle event triggered")
+    </label>
+    
+    <h3>Save Test</h3>
+    <button type="submit" class="save-button" id="saveTestBtn">Save</button>
+  </div>
+
+  <div class="test-section">
+    <h2>2. Settings Application Tests</h2>
+    
+    <h3>Theme Test</h3>
+    <button onclick="testTheme('dark')">Apply Dark Theme</button>
+    <button onclick="testTheme('light')">Apply Light Theme</button>
+    <p id="themeStatus">Current theme: <strong>light</strong></p>
+    
+    <h3>Font Size Test</h3>
+    <button onclick="testFontSize(14)">14px</button>
+    <button onclick="testFontSize(16)">16px</button>
+    <button onclick="testFontSize(18)">18px</button>
+    <button onclick="testFontSize(20)">20px</button>
+    <p id="fontSizeStatus">Current font size: <strong>16px</strong></p>
+    
+    <h3>Font Family Test</h3>
+    <button onclick="testFontFamily('serif')">Serif Font</button>
+    <button onclick="testFontFamily('monospace')">Monospace Font</button>
+    <button onclick="testFontFamily('sans-serif')">Sans-serif Font</button>
+    <p id="fontFamilyStatus">Current font: <strong>sans-serif</strong></p>
+  </div>
+
+  <div class="test-section">
+    <h2>3. Console Output Monitor</h2>
+    <p>Real-time console log capture:</p>
+    <div class="console-output" id="consoleOutput">
+      <div class="log-entry success">Console output will appear here...</div>
+    </div>
+  </div>
+
+  <script>
+    // Capture console logs
+    const consoleOutput = document.getElementById('consoleOutput');
+    const originalLog = console.log;
+    const originalWarn = console.warn;
+    const originalError = console.error;
+
+    function addLogEntry(message, type = 'log') {
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${type}`;
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      consoleOutput.appendChild(entry);
+      consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+
+    console.log = function(...args) {
+      originalLog.apply(console, args);
+      addLogEntry(args.join(' '), 'success');
+    };
+
+    console.warn = function(...args) {
+      originalWarn.apply(console, args);
+      addLogEntry(args.join(' '), 'warning');
+    };
+
+    console.error = function(...args) {
+      originalError.apply(console, args);
+      addLogEntry(args.join(' '), 'error');
+    };
+
+    // Test functions
+    function testTheme(theme) {
+      const settings = { ...getSettings(), theme };
+      localStorage.setItem('user_settings_v3', JSON.stringify(settings));
+      window.dispatchEvent(new CustomEvent('user_settings_v3_changed', { detail: settings }));
+      document.getElementById('themeStatus').innerHTML = `Current theme: <strong>${theme}</strong>`;
+      console.log(`Theme changed to: ${theme}`);
+    }
+
+    function testFontSize(size) {
+      const settings = { ...getSettings(), textSize: size.toString() };
+      localStorage.setItem('user_settings_v3', JSON.stringify(settings));
+      window.dispatchEvent(new CustomEvent('user_settings_v3_changed', { detail: settings }));
+      document.getElementById('fontSizeStatus').innerHTML = `Current font size: <strong>${size}px</strong>`;
+      console.log(`Font size changed to: ${size}px`);
+    }
+
+    function testFontFamily(family) {
+      const settings = { ...getSettings(), fontFamily: family };
+      localStorage.setItem('user_settings_v3', JSON.stringify(settings));
+      window.dispatchEvent(new CustomEvent('user_settings_v3_changed', { detail: settings }));
+      document.getElementById('fontFamilyStatus').innerHTML = `Current font: <strong>${family}</strong>`;
+      console.log(`Font family changed to: ${family}`);
+    }
+
+    function getSettings() {
+      const DEFAULT = {
+        theme: 'light',
+        textSize: '16',
+        fontFamily: 'sans-serif',
+        language: 'en',
+        soundEffects: true,
+        clickSound: 'Sounds/Default-Click.mp3',
+        typingSound: 'Sounds/Default-Key.mp3',
+      };
+      try {
+        return { ...DEFAULT, ...JSON.parse(localStorage.getItem('user_settings_v3') || '{}') };
+      } catch (e) {
+        return DEFAULT;
+      }
+    }
+
+    // Log initial state
+    console.log('✅ Test page loaded');
+    console.log('Settings:', getSettings());
+  </script>
+
+  <!-- Load Global.js FIRST to set up event listeners -->
+  <script src="/Global.js"></script>
+</body>
+</html>

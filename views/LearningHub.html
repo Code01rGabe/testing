@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Hub Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --background-light: #E8E9F3; /* Ghost white */
+            --card-bg: #FFFFFF;
+            --text-primary: #001514; /* Rich black */
+            --text-secondary: #6B7280;
+            --accent-dark: #001514; /* Rich black */
+            --accent-red: #6B0504; /* Blood red */
+            --border-color: #E5E7EB;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            min-height: 100vh;
+            padding: 2rem 3rem;
+            color: var(--text-primary);
+        }
+
+        .content {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-bottom: 10%;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .header h2 {
+            font-size: 2.25rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+        
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            text-align: left;
+        }
+
+        .module-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+            width: 50px;
+            height: 50px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: white;
+        }
+        
+        .cs-icon { background-color: var(--accent-red); }
+        .it-icon { background-color: var(--accent-red); }
+        .chem-icon { background-color: var(--accent-red); }
+        .art-icon { background-color: var(--accent-red); }
+
+        .card-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        .card-body p {
+            color: var(--text-secondary);
+            flex-grow: 1;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .card-button {
+            text-decoration: none;
+            background-color: var(--accent-dark);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+
+        .card-button:hover {
+            background-color: #333;
+        }
+
+        .placeholder-content {
+            text-align: center;
+            padding-top: 5rem;
+        }
+        .placeholder-content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .placeholder-content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: var(--text-secondary);
+        }
+
+        .bubble-nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+            padding: 15px 25px;
+            background: rgba(0, 21, 20, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .bubble {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .bubble:hover {
+            transform: translateY(-10px) scale(1.1);
+            background: var(--accent-red);
+            box-shadow: 0 15px 25px rgba(107, 5, 4, 0.2);
+        }
+
+        .bubble.active {
+            background: var(--accent-red);
+            transform: scale(1.1);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .bubble { animation: float 5s ease-in-out infinite; }
+        /* FIX: Corrected animation delays for 8 bubbles */
+        .bubble:nth-child(2) { animation-delay: 0.5s; }
+        .bubble:nth-child(3) { animation-delay: 1s; }
+        .bubble:nth-child(4) { animation-delay: 1.5s; }
+        .bubble:nth-child(5) { animation-delay: 2s; }
+        .bubble:nth-child(6) { animation-delay: 2.5s; }
+        .bubble:nth-child(7) { animation-delay: 3s; }
+        .bubble:nth-child(8) { animation-delay: 3.5s; }
+
+        @keyframes float-nav {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        .bubble-nav { animation: float-nav 6s ease-in-out infinite; }
+
+        @media (max-width: 768px) {
+            body { padding: 1.5rem; }
+            .bubble-nav { bottom: 20px; padding: 10px 20px; }
+            .bubble { width: 50px; height: 50px; font-size: 1.2rem; }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 1rem; }
+            .bubble-nav { gap: 10px; }
+            .bubble { width: 45px; height: 45px; font-size: 1rem; }
+            .header h2 { font-size: 1.75rem; }
+            .placeholder-content h1 { font-size: 2rem; }
+            .placeholder-content p { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="content">
+        <div class="page active" id="home">
+            <header class="header">
+                <h2>Courses</h2>
+                <p>Welcome! Select a subject below to begin your learning journey.</p>
+            </header>
+    
+            <div class="module-grid">
+                <div class="module-card">
+                    <div class="card-header"><div class="card-icon cs-icon"><i class="fas fa-code"></i></div><h3>Computer Science</h3></div>
+                    <div class="card-body"><p>From fundamental algorithms to software engineering, explore the world of computing and programming logic.</p></div>
+                    <a href="/cs-hub" class="card-button">View Modules</a>
+                </div>
+                <div class="module-card">
+                    <div class="card-header"><div class="card-icon it-icon"><i class="fas fa-server"></i></div><h3>Information Technology</h3></div>
+                    <div class="card-body"><p>Master the essentials of IT infrastructure, from networking and security to cloud computing and systems administration.</p></div>
+                    <a href="/it-hub" class="card-button">View Modules</a>
+                </div>
+                <div class="module-card">
+                    <div class="card-header"><div class="card-icon chem-icon"><i class="fas fa-flask"></i></div><h3>Chemistry</h3></div>
+                    <div class="card-body"><p>Dive into the molecular world. Learn about atomic structures, chemical reactions, organic molecules, and biochemistry.</p></div>
+                    <a href="/chem-hub" class="card-button">View Modules</a>
+                </div>
+                <div class="module-card">
+                    <div class="card-header"><div class="card-icon it-icon"><i class="fas fa-atom"></i></div><h3>Physics</h3></div>
+                    <div class="card-body"><p>Master the fundamental principles of physics, from the laws of motion and energy to the behavior of light and the structure of atoms.</p></div>
+                    <a href="/phy-hub" class="card-button">View Modules</a>
+                </div>
+                <div class="module-card">
+                    <div class="card-header"><div class="card-icon art-icon"><i class="fas fa-palette"></i></div><h3>Art History</h3></div>
+                    <div class="card-body"><p>Journey through time, from prehistoric caves to contemporary galleries, and learn the language of visual expression.</p></div>
+                    <a href="/art-hub" class="card-button">View Modules</a>
+                </div>
+                <div class="module-card">
+                    <div class="card-header"><div class="card-icon art-icon"><i class="fas fa-dna"></i></div><h3>Biology</h3></div>
+                    <div class="card-body"><p>Explore the foundational concepts of life, from the intricate workings of a single cell to the vast complexity of entire ecosystems.</p></div>
+                    <a href="/bio-hub" class="card-button">View Modules</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="page" id="courses"><div class="placeholder-content"><h1>My Courses</h1><p>Here you can view and manage all your enrolled courses and learning progress.</p></div></div>
+        <div class="page" id="analytics"><div class="placeholder-content"><h1>Learning Analytics</h1><p>Track your progress, study time, and performance metrics with detailed analytics.</p></div></div>
+        <div class="page" id="achievements"><div class="placeholder-content"><h1>Achievements</h1><p>View your earned badges, certificates, and learning milestones.</p></div></div>
+        <div class="page" id="settings"><div class="placeholder-content"><h1>Settings</h1><p>Customize your learning experience and manage your account preferences.</p></div></div>
+    </div>
+
+    <!-- ================================================== -->
+    <!-- ========= FIX: REVISED NAVIGATION BLOCK ========== -->
+    <!-- ================================================== -->
+    <nav class="bubble-nav">
+        <a href="/home" class="bubble" title="Home" data-page="home"><i class="fas fa-home"></i></a>
+        <a href="/courses" class="bubble active" title="Courses" data-page="courses"><i class="fas fa-book"></i></a>
+        <a href="/profile" class="bubble" title="Profile" data-page="profile"><i class="fas fa-user"></i></a>
+        <a href="/achievements" class="bubble" title="Achievements" data-page="achievements"><i class="fas fa-trophy"></i></a>
+        <a href="/social" class="bubble" title="Social" data-page="social"><i class="fas fa-users"></i></a>
+        <a href="/contact" class="bubble" title="Contact" data-page="contact"><i class="fas fa-envelope"></i></a>
+        <a href="/settings" class="bubble" title="Settings" data-page="settings"><i class="fas fa-gear"></i></a>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const bubbles = document.querySelectorAll('.bubble');
+            const pages = document.querySelectorAll('.page');
+
+            const style = document.createElement('style');
+            style.textContent = `
+                .bubble .ripple {
+                    position: absolute;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.6);
+                    transform: scale(0);
+                    animation: ripple-animation 0.6s linear;
+                    pointer-events: none;
+                }
+                @keyframes ripple-animation { to { transform: scale(2.5); opacity: 0; } }
+            `;
+            document.head.appendChild(style);
+
+            bubbles.forEach(bubble => {
+                bubble.addEventListener('click', function(e) {
+                    const pageId = this.getAttribute('data-page');
+                    const targetPage = document.getElementById(pageId);
+
+                    if (targetPage) {
+                        e.preventDefault();
+                        bubbles.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        pages.forEach(page => page.classList.remove('active'));
+                        targetPage.classList.add('active');
+                    }
+
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.classList.add('ripple');
+                    
+                    const existingRipple = this.querySelector('.ripple');
+                    if (existingRipple) existingRipple.remove();
+                    
+                    this.appendChild(ripple);
+                    setTimeout(() => { ripple.remove(); }, 600);
+                });
+            });
+        });
+    </script>
+    <script src="/Global.js"></script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floating Bubble Navigation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .bubble-nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .bubble {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #4361ee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .bubble:hover {
+            transform: translateY(-10px) scale(1.1);
+            background: #3f37c9;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .bubble.active {
+            background: #4cc9f0;
+            transform: scale(1.1);
+        }
+
+        /* Animation for bubbles */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .bubble {
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .bubble:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        .bubble:nth-child(3) {
+            animation-delay: 1s;
+        }
+
+        .bubble:nth-child(4) {
+            animation-delay: 1.5s;
+        }
+
+        .bubble:nth-child(5) {
+            animation-delay: 2s;
+        }
+
+        /* Floating animation for the entire bubble nav */
+        @keyframes float-nav {
+            0%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            50% {
+                transform: translateX(-50%) translateY(-5px);
+            }
+        }
+
+        .bubble-nav {
+            animation: float-nav 6s ease-in-out infinite;
+        }
+
+        /* Content area to demonstrate navigation */
+        .content {
+            text-align: center;
+            color: white;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .bubble-nav {
+                bottom: 20px;
+                padding: 10px 20px;
+            }
+            
+            .bubble {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .bubble-nav {
+                gap: 10px;
+            }
+            
+            .bubble {
+                width: 45px;
+                height: 45px;
+                font-size: 1rem;
+            }
+            
+            .content h1 {
+                font-size: 2rem;
+            }
+            
+            .content p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <div class="page active" id="home">
+            <h1>Welcome Home</h1>
+            <p>This is the home page content. Use the floating navigation below to explore other sections.</p>
+        </div>
+        
+        <div class="page" id="courses">
+            <h1>My Courses</h1>
+            <p>Here you can view and manage all your enrolled courses and learning progress.</p>
+        </div>
+        
+        <div class="page" id="analytics">
+            <h1>Learning Analytics</h1>
+            <p>Track your progress, study time, and performance metrics with detailed analytics.</p>
+        </div>
+        
+        <div class="page" id="achievements">
+            <h1>Achievements</h1>
+            <p>View your earned badges, certificates, and learning milestones.</p>
+        </div>
+        
+        <div class="page" id="settings">
+            <h1>Settings</h1>
+            <p>Customize your learning experience and manage your account preferences.</p>
+        </div>
+    </div>
+
+    <!-- Floating Bubble Navigation -->
+    <div class="bubble-nav">
+        <div class="bubble active" data-page="home">
+            <i class="fas fa-home"></i>
+        </div>
+        <div class="bubble" data-page="courses">
+            <i class="fas fa-book"></i>
+        </div>
+        <div class="bubble" data-page="analytics">
+            <i class="fas fa-chart-bar"></i>
+        </div>
+        <div class="bubble" data-page="achievements">
+            <i class="fas fa-trophy"></i>
+        </div>
+        <div class="bubble" data-page="settings">
+            <i class="fas fa-cog"></i>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const bubbles = document.querySelectorAll('.bubble');
+            const pages = document.querySelectorAll('.page');
+            
+            // Bubble Navigation Interaction
+            bubbles.forEach(bubble => {
+                bubble.addEventListener('click', function() {
+                    const pageId = this.getAttribute('data-page');
+                    
+                    // Update active bubble
+                    bubbles.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding page
+                    pages.forEach(page => {
+                        page.classList.remove('active');
+                        if (page.id === pageId) {
+                            page.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // Add extra hover effects
+            bubbles.forEach(bubble => {
+                bubble.addEventListener('mouseenter', function() {
+                    if (!this.classList.contains('active')) {
+                        this.style.transform = 'translateY(-15px) scale(1.15)';
+                    }
+                });
+                
+                bubble.addEventListener('mouseleave', function() {
+                    if (!this.classList.contains('active')) {
+                        this.style.transform = '';
+                    } else {
+                        this.style.transform = 'scale(1.1)';
+                    }
+                });
+            });
+
+            // Add ripple effect on click
+            bubbles.forEach(bubble => {
+                bubble.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.classList.add('ripple');
+                    
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
+
+            // Add styles for ripple effect
+            const style = document.createElement('style');
+            style.textContent = `
+                .ripple {
+                    position: absolute;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.6);
+                    transform: scale(0);
+                    animation: ripple-animation 0.6s linear;
+                    pointer-events: none;
+                }
+                
+                @keyframes ripple-animation {
+                    to {
+                        transform: scale(2.5);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+    <script src="/Global.js"></script>
+</body>
+</html>

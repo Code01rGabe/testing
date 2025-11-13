@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT 105 Learning Module</title>
+    <script src="/module-completion.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #d35400; /* Secondary Color */
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --light-gray: #f5f5f5;
+            --medium-gray: #e0e0e0;
+            --dark-gray: #333;
+            --border-radius: 8px;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: white;
+            color: var(--dark-gray);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid var(--medium-gray);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        .module-structure {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .sidebar {
+            flex: 1;
+            min-width: 250px;
+            background-color: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .content-area {
+            flex: 3;
+            min-width: 300px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .unit-list {
+            list-style-type: none;
+        }
+
+        .unit-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            border-left: 4px solid transparent;
+        }
+
+        .unit-item:hover {
+            background-color: var(--medium-gray);
+            transform: translateX(5px);
+        }
+
+        .unit-item.active {
+            background-color: white;
+            border-left: 4px solid var(--secondary-color);
+            font-weight: bold;
+            color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .unit-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+
+        h3 {
+            color: var(--secondary-color);
+            margin: 25px 0 10px;
+        }
+
+        p, ul {
+            margin-bottom: 15px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        .topic {
+            margin-bottom: 25px;
+        }
+
+        .code-block {
+            background-color: #f8f8f8;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            border-radius: 0 5px 5px 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .activity {
+            background-color: #fef5e7; /* Lightened secondary */
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 25px 0;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .activity h4 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 25px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #d68910; /* Darkened secondary */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        button:disabled {
+            background-color: var(--medium-gray);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: var(--medium-gray);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-color), #f8c471);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: right;
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+            margin-top: 5px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            border-top: 1px solid var(--medium-gray);
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+        }
+
+        /* --- Quiz Game Styles (no changes) --- */
+        .quiz-container { text-align: center; padding: 20px; }
+        .quiz-header { margin-bottom: 30px; }
+        .quiz-stats { display: flex; justify-content: space-around; margin-bottom: 20px; font-weight: bold; }
+        .question-container { background-color: var(--light-gray); padding: 25px; border-radius: var(--border-radius); margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .question-text { font-size: 1.2rem; margin-bottom: 20px; }
+        .options-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .option { padding: 15px; background-color: white; border: 2px solid var(--medium-gray); border-radius: 5px; cursor: pointer; transition: all 0.2s ease; text-align: left; }
+        .option.answered { cursor: not-allowed; }
+        .option:not(.answered):hover { border-color: var(--secondary-color); background-color: #f0f8ff; }
+        .option.selected { background-color: var(--secondary-color) !important; color: white !important; border-color: var(--secondary-color) !important; }
+        .option.correct { background-color: #d4edda !important; border-color: var(--success-color) !important; color: var(--dark-gray) !important; }
+        .option.incorrect { background-color: #f8d7da !important; border-color: var(--accent-color) !important; color: var(--dark-gray) !important; }
+        .feedback { padding: 15px; border-radius: 5px; margin-bottom: 20px; font-weight: bold; display: none; text-align: left; }
+        .feedback.correct { background-color: #d4edda; color: #155724; display: block; }
+        .feedback.incorrect { background-color: #f8d7da; color: #721c24; display: block; }
+        .quiz-controls { display: flex; justify-content: center; gap: 15px; }
+        .quiz-btn { padding: 12px 25px; font-size: 1rem; }
+        #start-quiz-btn { background-color: var(--success-color); }
+        #start-quiz-btn:hover { background-color: #27ae60; }
+        .results-container { text-align: center; padding: 30px; }
+        .score-display { font-size: 2rem; font-weight: bold; margin: 20px 0; color: var(--primary-color); }
+        .performance-feedback { margin-bottom: 30px; font-size: 1.2rem; }
+        .review-section { text-align: left; margin-top: 30px; }
+        .review-item { margin-bottom: 20px; padding: 15px; border-radius: 5px; background-color: var(--light-gray); }
+        .review-question { font-weight: bold; margin-bottom: 10px; }
+        .review-answer { margin-bottom: 5px; }
+        .review-explanation { font-size: 0.9em; color: #555; margin-top: 8px; border-left: 3px solid var(--medium-gray); padding-left: 10px; }
+        .review-correct { color: var(--success-color); }
+        .review-incorrect { color: var(--accent-color); }
+        details > summary { cursor: pointer; color: var(--secondary-color); font-weight: bold; }
+        @media (max-width: 768px) {
+            .module-structure { flex-direction: column; }
+            .sidebar { order: 2; }
+            .content-area { order: 1; }
+            .options-container { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header role="banner">
+            <h1>IT 105</h1>
+            <p class="subtitle">Databases & IT Service Management</p>
+        </header>
+
+        <main>
+            <div class="progress-container">
+                <div class="progress-bar" aria-label="Course Progress">
+                    <div class="progress" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="progress-text" id="progress-text" aria-live="polite">0% Complete</div>
+            </div>
+
+            <div class="module-structure">
+                <aside class="sidebar" role="navigation">
+                    <h3>Course Units</h3>
+                    <ul class="unit-list" id="unit-list">
+                        <!-- Unit list will be populated by JavaScript -->
+                    </ul>
+                    <a href="/courses" style="text-decoration: none;"><button class="home-button" style="width: 100%; margin-top: 20px;">Back to Courses</button></a>
+                </aside>
+
+                <section class="content-area" aria-live="polite">
+                    <div id="unit-content" class="unit-content">
+                        <!-- Unit content will be populated by JavaScript -->
+                    </div>
+
+                    <div class="nav-buttons">
+                        <button id="prev-btn" disabled>Previous</button>
+                        <button id="next-btn">Next</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer role="contentinfo">
+            <p>IT 105 Learning Module &copy; 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- IT 105 DATA ---
+        const courseData = [
+            { id: 1, title: "Database Fundamentals", description: "Learn why databases are essential for managing data and the different types that exist.", topics: [
+                { title: "What is a Database?", content: "A database is an organized collection of structured information, or 'data', typically stored electronically in a computer system. A database is controlled by a Database Management System (DBMS)." },
+                { title: "Why Use a Database?", content: "Compared to a simple spreadsheet, databases are far superior for managing data. They ensure data integrity (accuracy and consistency), reduce data redundancy, provide secure access, and allow for complex querying of data." },
+                { title: "SQL vs. NoSQL", content: "Databases are broadly classified into two types. 'Relational databases' (SQL) are highly structured and use tables with predefined schemas (e.g., MySQL, PostgreSQL, SQL Server). 'Non-relational databases' (NoSQL) are more flexible, storing data in formats like documents, key-value pairs, or graphs (e.g., MongoDB, Redis)." }
+            ], activity: "Imagine you are building a social media app. Would a user's profile (name, email, etc.) fit better in a SQL or NoSQL database? What about the 'likes' on a post? Explain why." },
+            { id: 2, title: "Relational Database Concepts", description: "Understand the core components and structure of a relational database.", topics: [
+                { title: "Tables, Rows, and Columns", content: "Data in a relational database is stored in 'tables'. A table is a collection of related data held in a table format. It consists of 'columns' (or fields), and 'rows' (or records). Each column has a specific data type (e.g., text, number, date)." },
+                { title: "Keys and Relationships", content: "A 'Primary Key' is a column (or set of columns) in a table that uniquely identifies each row. A 'Foreign Key' is a key used to link two tables together. It is a field in one table that refers to the primary key in another table. This is how relationships between data are established." }
+            ], activity: "You have a 'Students' table and a 'Courses' table. How would you design these tables to track which students are enrolled in which courses? What third table might you need, and what keys would it contain?" },
+            { id: 3, title: "Introduction to SQL", description: "Learn the basics of Structured Query Language, the standard language for relational databases.", topics: [
+                { title: "What is SQL?", content: "SQL (Structured Query Language) is the standard language for communicating with and manipulating relational databases. It is used to create, read, update, and delete data (CRUD operations)." },
+                { title: "Reading Data: SELECT", content: "The `SELECT` statement is used to query the database and retrieve data that matches criteria that you specify. The most basic query selects columns from a specific table." , code: "SELECT FirstName, LastName, City\nFROM Customers;" },
+                { title: "Filtering Data: WHERE", content: "The `WHERE` clause is used to extract only those records that fulfill a specified condition. It allows you to filter the results of your query." , code: "SELECT ProductName, Price\nFROM Products\nWHERE Price > 50;" },
+            ], activity: "Given a 'Students' table with columns 'StudentID', 'FirstName', 'LastName', and 'GPA', write a simple SQL query to find the first and last names of all students with a GPA greater than 3.5." },
+            { id: 4, title: "Intro to IT Service Management (ITSM)", description: "Learn how to manage and deliver IT as a service to meet business needs.", topics: [
+                { title: "What is ITSM?", content: "IT Service Management (ITSM) refers to all the activities involved in designing, creating, delivering, supporting, and managing the lifecycle of IT services. The key focus is on delivering value to the business and ensuring a positive user experience, rather than just managing the technology itself." },
+                { title: "ITSM vs. IT", content: "Traditional IT focuses on the technology—managing hardware, developing software, etc. ITSM focuses on the delivery of that technology as a reliable, predictable service. It's the difference between 'we manage email servers' (IT) and 'we provide a reliable email communication service to all employees' (ITSM)." }
+            ], activity: "Think about the process of getting a new laptop at a large company. How is this an 'IT service'? What different IT teams might be involved in fulfilling this service request?" },
+            { id: 5, title: "The ITIL Framework", description: "Explore the world's most popular framework for implementing ITSM.", topics: [
+                { title: "What is ITIL?", content: "ITIL (Information Technology Infrastructure Library) is a set of detailed practices for ITSM that focuses on aligning IT services with the needs of the business. It is a framework of best practices, not a strict standard." },
+                { title: "Key ITIL Processes", content: "<ul><li><b>Incident Management:</b> The process for restoring normal service operation as quickly as possible after an unplanned interruption (an 'incident'). Goal: Fix it fast.</li><li><b>Problem Management:</b> The process for identifying the root cause of one or more incidents to prevent them from recurring. Goal: Find and fix the underlying cause.</li><li><b>Change Management:</b> The process for controlling the lifecycle of all changes, enabling beneficial changes to be made with minimum disruption to IT services.</li></ul>" }
+            ], activity: "A user reports they cannot access the company website. Is this an 'incident' or a 'problem'? If it happens to 50 users every Monday morning, what process should be started?" },
+            { id: 6, title: "The IT Service Desk", description: "Understand the function and tools of the modern IT help desk.", topics: [
+                { title: "Function of the Service Desk", content: "The service desk is the single point of contact (SPOC) between the IT service provider and the users. It handles incidents and service requests, and also provides an interface for other ITSM activities." },
+                { title: "Trouble Ticketing Systems", content: "Modern service desks use ticketing software (like ServiceNow, Jira Service Management, or Zendesk) to log, track, manage, and report on all user requests and incidents. Each issue is a 'ticket' that is assigned, worked on, and resolved according to a defined workflow." },
+                { title: "Service Level Agreements (SLAs)", content: "An SLA is an agreement between an IT service provider and a customer that defines the level of service expected. For example, an SLA might state that critical incidents must be responded to within 15 minutes and resolved within 4 hours." }
+            ], activity: "Why is a ticketing system better than just using email to manage user support requests? Think about tracking, metrics, and collaboration." },
+            { id: 7, title: "Knowledge Check Game", description: "Test your understanding of Databases & ITSM!", isQuiz: true }
+        ];
+        const quizQuestions = [
+            { question: "Which type of database stores data in tables with a predefined structure?", options: ["NoSQL", "Document", "Relational (SQL)", "Key-Value"], correctAnswer: 2, explanation: "Relational databases use a strict schema to define tables, columns, and data types, ensuring data consistency and integrity." },
+            { question: "In a relational database, what is used to uniquely identify each record in a table?", options: ["Foreign Key", "Super Key", "Candidate Key", "Primary Key"], correctAnswer: 3, explanation: "A primary key is a constraint that uniquely identifies each row in a table. Its value must be unique and cannot be null." },
+            { question: "Which SQL clause is used to filter the results of a query?", options: ["SELECT", "FROM", "WHERE", "ORDER BY"], correctAnswer: 2, explanation: "The `WHERE` clause is used to specify a condition, and only the rows that meet the condition are included in the result set." },
+            { title: "Intro to IT Service Management (ITSM)", description: "Learn how to manage and deliver IT as a service to meet business needs.", topics: [
+                { title: "What is ITSM?", content: "IT Service Management (ITSM) refers to all the activities involved in designing, creating, delivering, supporting, and managing the lifecycle of IT services. The key focus is on delivering value to the business and ensuring a positive user experience, rather than just managing the technology itself." },
+                { title: "ITSM vs. IT", content: "Traditional IT focuses on the technology—managing hardware, developing software, etc. ITSM focuses on the delivery of that technology as a reliable, predictable service. It's the difference between 'we manage email servers' (IT) and 'we provide a reliable email communication service to all employees' (ITSM)." }
+            ], activity: "Think about the process of getting a new laptop at a large company. How is this an 'IT service'? What different IT teams might be involved in fulfilling this service request?" },
+            { question: "Which ITIL process is focused on finding and fixing the root cause of recurring incidents?", options: ["Incident Management", "Problem Management", "Change Management", "Service Level Management"], correctAnswer: 1, explanation: "Incident management focuses on quick restoration of service, while problem management performs root cause analysis to prevent future incidents." },
+            { question: "An agreement that defines the expected level of service, response times, and resolution times is called a(n):", options: ["Ticket", "ITIL", "SLA (Service Level Agreement)", "Knowledge Base"], correctAnswer: 2, explanation: "SLAs are critical for setting clear expectations between the IT department and the business or end users they support." },
+            { question: "MongoDB and Redis are examples of which type of database?", options: ["Relational (SQL)", "In-Memory", "NoSQL", "Hierarchical"], correctAnswer: 2, explanation: "MongoDB (a document database) and Redis (a key-value store) are both popular examples of NoSQL databases, which offer more flexible data models than traditional relational databases." },
+            { question: "What is the primary goal of Incident Management?", options: ["To find the root cause of an issue", "To document all IT processes", "To approve or deny all system changes", "To restore normal service operation as quickly as possible"], correctAnswer: 3, explanation: "The main focus of Incident Management is speed of resolution to minimize the business impact of an IT disruption." }
+        ];
+
+        // --- Core JS (No Changes) ---
+        const unitList = document.getElementById('unit-list');
+        const unitContentContainer = document.getElementById('unit-content');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+
+        let currentUnitIndex = 0;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        
+        function navigateToUnit(index) {
+            currentUnitIndex = index;
+            const unit = courseData[index];
+            unitContentContainer.style.opacity = '0';
+            setTimeout(() => {
+                if (unit.isQuiz) {
+                    renderQuizIntro();
+                } else {
+                    renderStandardUnit(unit);
+                }
+                unitContentContainer.style.opacity = '1';
+                updateUnitListActiveState();
+                updateProgress();
+                updateNavigationButtons();
+                window.scrollTo(0, 0);
+            }, 200);
+        }
+        
+        function renderUnitList() {
+            unitList.innerHTML = '';
+            courseData.forEach((unit, index) => {
+                const listItem = document.createElement('li');
+                listItem.className = 'unit-item';
+                listItem.textContent = `Unit ${unit.id}: ${unit.title}`;
+                listItem.setAttribute('role', 'button');
+                listItem.setAttribute('tabindex', '0');
+                listItem.addEventListener('click', () => navigateToUnit(index));
+                listItem.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') navigateToUnit(index);
+                });
+                unitList.appendChild(listItem);
+            });
+        }
+
+        function renderStandardUnit(unit) {
+            let contentHTML = `<h2>Unit ${unit.id}: ${unit.title}</h2><p><strong>Objective:</strong> ${unit.description}</p>`;
+            unit.topics.forEach(topic => {
+                contentHTML += `<div class="topic"><h3>${topic.title}</h3><p>${topic.content}</p>${topic.code ? `<pre class="code-block"><code>${topic.code}</code></pre>` : ''}</div>`;
+            });
+            contentHTML += `<div class="activity"><h4>Practical Activity</h4><p>${unit.activity}</p></div>`;
+            unitContentContainer.innerHTML = contentHTML;
+        }
+
+        function updateUnitListActiveState() {
+            document.querySelectorAll('.unit-item').forEach((item, index) => {
+                item.classList.toggle('active', index === currentUnitIndex);
+            });
+        }
+
+        function updateProgress() {
+            const progress = ((currentUnitIndex) / (courseData.length -1)) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressBar.setAttribute('aria-valuenow', progress);
+            progressText.textContent = `${Math.round(progress)}% Complete`;
+        }
+
+        function updateNavigationButtons() {
+            prevBtn.disabled = currentUnitIndex === 0;
+            if (currentUnitIndex === courseData.length - 1) {
+                nextBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'block';
+                nextBtn.textContent = (currentUnitIndex === courseData.length - 2) ? 'Finish & Start Quiz' : 'Next';
+            }
+        }
+
+        function renderQuizIntro() {
+            unitContentContainer.innerHTML = `<div class="quiz-container"><div class="quiz-header"><h2>Unit 7: Knowledge Check Game</h2><p>Ready to test your understanding of the course material? Good luck!</p><button class="quiz-btn" id="start-quiz-btn">Start Quiz</button></div></div>`;
+            document.getElementById('start-quiz-btn').addEventListener('click', startQuiz);
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const question = quizQuestions[currentQuestionIndex];
+            const optionsHTML = question.options.map((option, index) => `<div class="option" data-index="${index}" role="button" tabindex="0">${option}</div>`).join('');
+            unitContentContainer.innerHTML = `<div class="quiz-container"><div class="quiz-header"><h2>IT 105 Knowledge Check</h2></div><div class="quiz-stats"><div>Question: ${currentQuestionIndex + 1} / ${quizQuestions.length}</div><div>Score: ${score}</div></div><div class="question-container"><div class="question-text">${question.question}</div><div class="options-container">${optionsHTML}</div><div class="feedback" id="feedback"></div></div><div class="quiz-controls"><button class="quiz-btn" id="submit-answer" disabled>Submit Answer</button><button class="quiz-btn" id="next-question" style="display: none;">Next Question</button></div></div>`;
+            addQuizEventListeners();
+        }
+        
+        function addQuizEventListeners() {
+            const options = document.querySelectorAll('.option');
+            const submitBtn = document.getElementById('submit-answer');
+            options.forEach(option => {
+                option.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('answered')) return;
+                    options.forEach(opt => opt.classList.remove('selected'));
+                    e.target.classList.add('selected');
+                    submitBtn.disabled = false;
+                });
+            });
+            submitBtn.addEventListener('click', submitAnswer);
+            document.getElementById('next-question').addEventListener('click', () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizQuestions.length) {
+                    renderQuizQuestion();
+                } else {
+                    showQuizResults();
+                }
+            });
+        }
+        
+        function submitAnswer() {
+            const options = document.querySelectorAll('.option');
+            const selectedOption = document.querySelector('.option.selected');
+            if (!selectedOption) return;
+            const selectedIndex = parseInt(selectedOption.dataset.index);
+            const question = quizQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correctAnswer;
+            options.forEach(opt => opt.classList.add('answered'));
+            userAnswers.push({ question: question.question, userAnswer: selectedIndex, correctAnswer: question.correctAnswer, explanation: question.explanation, isCorrect: isCorrect });
+            selectedOption.classList.remove('selected');
+            if (isCorrect) {
+                score++;
+                selectedOption.classList.add('correct');
+            } else {
+                selectedOption.classList.add('incorrect');
+                options.forEach((opt) => {
+                    if (parseInt(opt.dataset.index) === question.correctAnswer) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = question.explanation;
+            feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            document.getElementById('submit-answer').style.display = 'none';
+            document.getElementById('next-question').style.display = 'block';
+        }
+
+        function showQuizResults() {
+            const percentage = Math.round((score / quizQuestions.length) * 100);
+            // Expose score and quizQuestions to window for module-completion.js
+            window.score = score;
+            window.quizQuestions = quizQuestions;
+            let performanceText = "";
+            if (percentage >= 90) performanceText = "Outstanding! You've mastered the IT 105 concepts!";
+            else if (percentage >= 70) performanceText = "Great job! You have a solid understanding of the material.";
+            else if (percentage >= 50) performanceText = "Good effort! Review the material to strengthen your knowledge.";
+            else performanceText = "Keep studying! Review the course material and try again.";
+            const reviewHTML = userAnswers.map((answer, index) => {
+                const userAnswerText = quizQuestions[index].options[answer.userAnswer];
+                const correctAnswerText = quizQuestions[index].options[answer.correctAnswer];
+                return `<div class="review-item"><div class="review-question">${index + 1}. ${answer.question}</div><div class="review-answer ${answer.isCorrect ? 'review-correct' : 'review-incorrect'}">Your answer: ${userAnswerText} ${answer.isCorrect ? '✓' : '✗'}</div>${!answer.isCorrect ? `<div class="review-answer review-correct">Correct answer: ${correctAnswerText}</div>` : ''}<div class="review-explanation">${answer.explanation}</div></div>`;
+            }).join('');
+            unitContentContainer.innerHTML = `<div class="results-container"><h2>Quiz Complete!</h2><div class="score-display">Your Score: ${score} / ${quizQuestions.length} (${percentage}%)</div><div class="performance-feedback">${performanceText}</div><button class="quiz-btn" id="restart-quiz">Restart Quiz</button><div class="review-section"><details><summary>Review Your Answers</summary><div class="review-content">${reviewHTML}</div></details></div></div>`;
+            document.getElementById('restart-quiz').addEventListener('click', startQuiz);
+        }
+        
+        prevBtn.addEventListener('click', () => {
+            if (currentUnitIndex > 0) navigateToUnit(currentUnitIndex - 1);
+        });
+        nextBtn.addEventListener('click', () => {
+            if (currentUnitIndex < courseData.length - 1) navigateToUnit(currentUnitIndex + 1);
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            renderUnitList();
+            navigateToUnit(0);
+        });
+    </script>
+<<<<<<< HEAD
+
+=======
+>>>>>>> 13c49af4bf14daf16b9d0da4e82a4ee30fd7e298
+</body>
+</html>

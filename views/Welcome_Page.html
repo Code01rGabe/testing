@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KnowVa - The Smart Learning App for Rural Education</title>
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* --- Color Palette & Base Styles --- */
+    :root {
+      --bg-color: #E8E9F3;
+      --text-dark: #001514;
+      --accent-color: #6B0504;
+      --surface-color: #FFFFFF;
+      --border-color: #D1D5DB;
+      --text-muted: #4A5568;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      line-height: 1.7;
+    }
+
+    /* --- Reusable Container --- */
+    .container {
+        max-width: 1280px; /* Increased max-width slightly for wider screens */
+        width: 100%;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    /* --- Header & Navigation --- */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 20px;
+      padding-bottom: 20px;
+      background-color: var(--bg-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--text-dark);
+    }
+
+    .nav-links a {
+      margin-left: 24px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-color);
+    }
+
+    /* --- Buttons --- */
+    .btn {
+      display: inline-block;
+      margin: 5px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--text-dark);
+      border-color: var(--text-dark);
+    }
+    
+    .btn-secondary:hover {
+        background-color: var(--text-dark);
+        color: var(--surface-color);
+    }
+
+    .btn-primary {
+      background-color: var(--text-dark);
+      color: var(--surface-color);
+    }
+    
+    .btn-primary:hover {
+        background-color: #222;
+    }
+
+
+    /* --- Main Content & Hero Section --- */
+    .hero {
+      text-align: center;
+      padding: 80px 0;
+    }
+
+    .hero h1 {
+      font-size: 3.75rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 20px;
+      color: var(--text-dark);
+    }
+
+    .hero p.subtitle {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .hero-buttons {
+        margin-bottom: 60px;
+    }
+
+    .hero-media-placeholder {
+      max-width: 1000px;
+      height: 500px;
+      margin: 0 auto;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden; /* ensure image is clipped to rounded corners */
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9CA3AF;
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+
+    /* Make hero image cover the placeholder without distortion */
+    .hero-media-placeholder img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; 
+      display: block;
+    }
+
+
+
+    /* --- Section Styles --- */
+    .section {
+        padding: 80px 0;
+    }
+
+    .section-title {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        color: var(--text-dark);
+    }
+
+    .section-subtitle {
+        text-align: center;
+        font-size: 1.15rem;
+        color: var(--text-muted);
+        max-width: 600px;
+        margin: 0 auto 50px auto;
+    }
+
+    /* --- Features Section --- */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      text-align: left;
+    }
+
+    .feature-card {
+      background-color: var(--surface-color);
+      padding: 30px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      border-color: var(--accent-color);
+    }
+
+    .feature-card i {
+      font-size: 1.75rem;
+      color: var(--accent-color);
+      margin-bottom: 15px;
+      display: block;
+    }
+
+    .feature-card h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+
+    /* --- Mission Section --- */
+    .mission-content {
+        display: flex;
+        align-items: center;
+        gap: 50px;
+        background-color: var(--surface-color);
+        padding: 50px;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+    }
+
+    .mission-icon {
+        font-size: 5rem;
+        color: var(--accent-color);
+    }
+
+    .mission-text h3 {
+        font-size: 1.75rem;
+        margin-bottom: 15px;
+    }
+
+    /* --- CTA Section --- */
+    .cta-section {
+        background-color: var(--text-dark);
+        color: var(--surface-color);
+        border-radius: 16px;
+        padding: 60px 30px;
+        text-align: center;
+    }
+
+    .cta-section h2 {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+    }
+    
+    .cta-section p {
+        color: var(--bg-color);
+        margin-bottom: 30px;
+    }
+    
+    .cta-section .btn-primary {
+        background-color: var(--surface-color);
+        color: var(--text-dark);
+        font-size: 1.1rem;
+        padding: 15px 30px;
+    }
+    
+    .cta-section .btn-primary:hover {
+        background-color: var(--bg-color);
+    }
+
+    /* --- Footer --- */
+    .footer {
+        text-align: center;
+        padding: 40px 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .social-links a {
+        color: var(--text-muted);
+        font-size: 1.5rem;
+        margin: 0 10px;
+        transition: color 0.2s ease;
+    }
+    
+    .social-links a:hover {
+        color: var(--accent-color);
+    }
+
+    /* --- RESPONSIVE DESIGN --- */
+
+    /* Tablets and Small Desktops */
+    @media (max-width: 1024px) {
+        .hero h1 { font-size: 3rem; }
+        .hero p.subtitle { font-size: 1.15rem; }
+        .mission-content { flex-direction: column; text-align: center; }
+        .mission-icon { margin-bottom: 20px; }
+    }
+
+    /* Mobile Devices */
+    @media (max-width: 768px) {
+        body { line-height: 1.6; }
+        .nav-links { display: none; } /* Hide nav links on mobile for simplicity */
+        .hero { padding: 40px 0; }
+        .hero h1 { font-size: 2.25rem; }
+        .hero p.subtitle { font-size: 1rem; }
+        .hero-buttons { display: flex; flex-direction: column; align-items: center; }
+        .hero-buttons .btn { width: 80%; max-width: 300px; }
+    .hero-media-placeholder { height: 300px; }
+        .section { padding: 60px 0; }
+        .section-title { font-size: 2rem; }
+        .cta-section h2 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="container header">
+    <a href="/" class="logo">KnowVa</a>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#mission">Our Mission</a>
+      <a href="/contact">Contact</a>
+    </nav>
+    <div class="header-buttons">
+      <a href="/login" class="btn btn-secondary">Log in</a>
+      <a href="/signup" class="btn btn-primary">Get Started</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+        <div class="container">
+            <h1>Think Bolder. Learn Smarter.</h1>
+            <p class="subtitle">
+                We are on a mission to bridge the educational divide. KnowVa delivers a powerful, engaging, and modern smart learning platform directly to students in rural schools, ensuring that geography is no longer a barrier to a first-class education.
+            </p>
+            <div class="hero-buttons">
+                <a href="/signup" class="btn btn-primary">Start Learning for Free</a>
+                <a href="#features" class="btn btn-secondary">Explore Our Features</a>
+            </div>
+            <div class="hero-media-placeholder">
+              <img src="/images/Dashboard_Picture.png"  alt="A preview of the KnowVa application dashboard interface.">
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="section">
+        <div class="container">
+            <h2 class="section-title">Everything You Need to Succeed</h2>
+            <p class="section-subtitle">Our platform is packed with tools designed to make learning effective, collaborative, and genuinely fun.</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                  <i class="fas fa-gamepad"></i>
+                  <h3>Gamified Experiences</h3>
+                  <p>Say goodbye to boring textbooks. We turn learning into an adventure with points, badges, and leaderboards that make education exciting, boost motivation, and improve knowledge retention.</p>
+                </div>
+                <div class="feature-card">
+                  <i class="fas fa-users"></i>
+                  <h3>Collaborative Learning</h3>
+                  <p>Education is better together. Our platform lets you connect with friends and classmates to form study groups, discuss complex topics, and challenge each other in a supportive community.</p>
+                </div>
+                <div class="feature-card">
+                  <i class="fas fa-lightbulb"></i>
+                  <h3>Engaging Learning Modules</h3>
+                  <p>Dive deep into any subject with our library of interactive modules. Designed by educators, these tools spark curiosity and provide the resources needed to build a solid foundation of understanding.</p>
+                </div>
+                <div class="feature-card">
+                  <i class="fas fa-trophy"></i>
+                  <h3>Compete & Rise</h3>
+                  <p>Put your knowledge to the test. Compete in friendly quizzes and challenges to climb the leaderboards. Earn rewards and recognition as you track your progress and master new skills.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="mission" class="section">
+        <div class="container">
+            <div class="mission-content">
+                <div class="mission-icon">
+                    <i class="fas fa-hands-helping"></i>
+                </div>
+                <div class="mission-text">
+                    <h3>Our Mission: Education for All</h3>
+                    <p>We believe that every student deserves access to the best learning tools, regardless of their location. KnowVa was founded by a team of young developers passionate about social impact. Our focus is on empowering students in underserved rural communities by providing free, high-quality digital resources that open doors to a brighter future.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="cta-section">
+                <h2>Ready to Start Your Learning Journey?</h2>
+                <p>Join thousands of students who are learning faster and smarter with KnowVa.</p>
+                <a href="/signup" class="btn btn-primary">Sign Up Now - It's Free!</a>
+            </div>
+        </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+      <div class="container">
+          <div class="social-links">
+              <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+              <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+              <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          </div>
+          <p>&copy; 2025 KnowVa. All Rights Reserved.</p>
+      </div>
+  </footer>
+
+    <script src="/Global.js"></script>
+</body>
+</html>

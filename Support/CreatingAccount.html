@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creating an Account | KnowVa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #E8E9F3;
+            --text-dark: #001514;
+            --accent-color: #6B0504;
+            --surface-color: #FFFFFF;
+            --border-color: #D1D5DB;
+            --text-muted: #6c757d;
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            padding: 40px 20px 120px 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: color 0.2s ease;
+        }
+
+        .back-btn:hover {
+            color: var(--text-dark);
+        }
+
+        .help-article-card {
+            background-color: var(--surface-color);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            padding: 40px 50px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Step-by-step guide styles */
+        .steps-list {
+            list-style: none;
+            counter-reset: steps-counter;
+            padding: 0;
+            margin-bottom: 30px;
+        }
+
+        .step-item {
+            counter-increment: steps-counter;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .step-item::before {
+            content: counter(steps-counter);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            background-color: var(--text-dark);
+            color: var(--surface-color);
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .step-content h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .step-content p {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        
+        .step-content p strong {
+            color: var(--text-dark);
+        }
+
+        /* Troubleshooting Section */
+        .troubleshooting {
+            margin-top: 40px;
+            padding: 25px;
+            background-color: var(--bg-color);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .troubleshooting h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+        }
+        
+        .troubleshooting h2 i {
+            color: var(--accent-color);
+        }
+
+        /* --- Floating Bubble Navigation --- */
+        .bubble-nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+            padding: 15px 25px;
+            background: rgba(0, 21, 20, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: float-nav 6s ease-in-out infinite;
+        }
+
+        .bubble {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: float 5s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bubble:hover {
+            transform: translateY(-10px) scale(1.1);
+            background: var(--accent-color);
+            box-shadow: 0 15px 25px rgba(107, 5, 4, 0.2);
+        }
+
+        .bubble.active {
+            background: var(--accent-color);
+            transform: scale(1.1);
+            animation: none;
+        }
+
+        @keyframes float-nav { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        
+        .bubble:nth-child(2) { animation-delay: 0.5s; }
+        .bubble:nth-child(3) { animation-delay: 1s; }
+        .bubble:nth-child(4) { animation-delay: 1.5s; }
+        .bubble:nth-child(5) { animation-delay: 2s; }
+        .bubble:nth-child(6) { animation-delay: 2.5s; }
+        .bubble:nth-child(7) { animation-delay: 3s; }
+        .bubble:nth-child(8) { animation-delay: 3.5s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/contact" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Help Center
+        </a>
+
+        <div class="help-article-card">
+            <header class="header">
+                <h1>How to Create a KnowVa Account</h1>
+                <p>Welcome! Joining our community is simple. Follow these steps to create your free account and start learning.</p>
+            </header>
+
+            <ol class="steps-list">
+                <li class="step-item">
+                    <div class="step-content">
+                        <h3>Navigate to the Sign Up Page</h3>
+                        <p>From the homepage, click the <strong>"Get Started"</strong> or <strong>"Sign Up"</strong> button. This will take you to the registration form.</p>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <div class="step-content">
+                        <h3>Fill Out Your Details</h3>
+                        <p>Enter your <strong>email address</strong>, choose a unique <strong>username</strong>, and create a <strong>strong, secure password</strong>. Make sure your password is something you will remember.</p>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <div class="step-content">
+                        <h3>Verify Your Email Address</h3>
+                        <p>After submitting the form, we will send a verification link to the email address you provided. You must click this link to <strong>activate your account</strong>.</p>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <div class="step-content">
+                        <h3>Log In and Start Learning!</h3>
+                        <p>Once your email is verified, you can return to the <strong>Login</strong> page and sign in with your new credentials. Welcome to KnowVa!</p>
+                    </div>
+                </li>
+            </ol>
+
+            <div class="troubleshooting">
+                <h2><i class="fas fa-question-circle"></i> Common Questions</h2>
+                <p class="step-content"><strong>I didn't receive a verification email.</strong><br>Please check your spam or junk mail folder. If it's not there, you can request a new verification email from the login page.</p>
+                <p class="step-content" style="margin-top: 15px;"><strong>It says my username or email is already taken.</strong><br>This means another user has already registered with that username or email. Please choose a different one. If you believe this is an error, please contact support.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const style = document.createElement('style');
+            style.textContent = `
+                .bubble .ripple {
+                    position: absolute;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.6);
+                    transform: scale(0);
+                    animation: ripple-animation 0.6s linear;
+                    pointer-events: none;
+                }
+                @keyframes ripple-animation { to { transform: scale(2.5); opacity: 0; } }
+            `;
+            document.head.appendChild(style);
+
+            document.querySelectorAll('.bubble').forEach(bubble => {
+                bubble.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.classList.add('ripple');
+                    
+                    const existingRipple = this.querySelector('.ripple');
+                    if (existingRipple) existingRipple.remove();
+                    
+                    this.appendChild(ripple);
+                    setTimeout(() => { ripple.remove(); }, 600);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
